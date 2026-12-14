@@ -1,0 +1,3665 @@
+<!doctype html>
+<html lang="en" class="is-locked">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northline Migration</title>
+  <meta name="description" content="Northline Migration follows the snow geese from the Arctic to the southern lakes." />
+  <meta property="og:title" content="Northline Migration" />
+  <meta property="og:description" content="Northline Migration follows the snow geese from the Arctic to the southern lakes." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/CustomEase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <style>
+    :root {
+      --ink: #eeeff2;
+      --silver: #d3d5db;
+      --cool-grey: #9a9ba7;
+      --warm-grey: #5d585b;
+      --dark: #1f1d1f;
+      --vig: #0e0d0f;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: clamp(12px, 0.6944vw, 16px);
+      background: var(--dark);
+      overscroll-behavior: none;
+    }
+
+    html.is-locked,
+    html.is-locked body {
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 300;
+      color: var(--ink);
+      background: var(--dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* 1. Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #3b383b 0%, #1f1d1f 70%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .loader-ring {
+      position: relative;
+      width: 9rem;
+      height: 9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .loader-num {
+      position: absolute;
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .loader-hint {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      white-space: nowrap;
+    }
+
+    /* 2. Canvas */
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    /* 3. Header frame */
+    .header-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .header-frame > * {
+      pointer-events: auto;
+    }
+
+    .logo {
+      position: absolute;
+      left: 2.6rem;
+      top: 2.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      cursor: pointer;
+    }
+
+    .logo svg {
+      width: 1.9rem;
+      height: 3rem;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .logo-wordmark {
+      font-weight: 400;
+      font-size: 1.05rem;
+      letter-spacing: 0.26em;
+      line-height: 1.15;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .hairline {
+      position: absolute;
+      top: 2.85rem;
+      left: 15rem;
+      right: 6.4rem;
+      height: 1px;
+      pointer-events: none !important;
+      background: linear-gradient(
+        90deg,
+        rgba(238, 239, 242, 0) 0%,
+        rgba(238, 239, 242, 0.35) 12%,
+        rgba(238, 239, 242, 0.35) 88%,
+        rgba(238, 239, 242, 0.1) 100%
+      );
+    }
+
+    .vnav {
+      position: absolute;
+      left: 2.6rem;
+      top: 7.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+
+    .vnav-link {
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .vnav-link:hover {
+      opacity: 1;
+    }
+
+    .menu-btn {
+      position: absolute;
+      right: 2.6rem;
+      top: 1.65rem;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      background: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: transform 0.25s ease;
+    }
+
+    .menu-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 0.95rem;
+      height: 1px;
+      background: var(--dark);
+    }
+
+    .sound-btn {
+      position: absolute;
+      right: 2.6rem;
+      bottom: 2.4rem;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      border: 1px solid rgba(238, 239, 242, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: border-color 0.25s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .sound-btn span {
+      display: block;
+      width: 2px;
+      height: 0.4rem;
+      background: var(--ink);
+      transform-origin: center;
+      transform: scaleY(0.5);
+    }
+
+    .sound-btn.is-on span {
+      animation: eqBar 1s ease-in-out infinite;
+    }
+
+    .sound-btn.is-on span:nth-child(1) { animation-delay: 0s; }
+    .sound-btn.is-on span:nth-child(2) { animation-delay: -0.3s; }
+    .sound-btn.is-on span:nth-child(3) { animation-delay: -0.6s; }
+    .sound-btn.is-on span:nth-child(4) { animation-delay: -0.3s; }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.6); }
+    }
+
+    /* Full-screen menu panel */
+    .menu-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(31, 29, 31, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .menu-panel.is-open {
+      pointer-events: auto;
+    }
+
+    .menu-close {
+      position: absolute;
+      right: 2.6rem;
+      top: 1.65rem;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    .menu-close:hover {
+      transform: scale(1.06);
+    }
+
+    .menu-link {
+      font-size: 3.4rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .menu-link:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    /* 4. Scroll prompt */
+    .scroll-prompt {
+      position: fixed;
+      bottom: 2.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .scroll-prompt-text {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      padding-left: 0.3em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 0 2.2rem rgba(20, 19, 21, 0.32);
+    }
+
+    .scroll-prompt-line {
+      width: 1px;
+      height: 2.2rem;
+      background: linear-gradient(to bottom, var(--ink), transparent);
+      animation: scrollLine 2.2s cubic-bezier(0.32, 0.02, 0, 1) infinite;
+    }
+
+    @keyframes scrollLine {
+      0% { transform-origin: top; transform: scaleY(0); }
+      49.9% { transform-origin: top; transform: scaleY(1); }
+      50% { transform-origin: bottom; transform: scaleY(1); }
+      100% { transform-origin: bottom; transform: scaleY(0); }
+    }
+
+    /* 5. Fixed UI layers */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .ui-layer:not(#ui-1) {
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .ui-block {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+      text-shadow: 0 0 2.2rem rgba(20, 19, 21, 0.32);
+    }
+
+    .ui-inner {
+      display: flex;
+      flex-direction: column;
+      will-change: transform, opacity;
+    }
+
+    .ui-block.is-center {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ui-block.is-center .ui-inner {
+      align-items: center;
+    }
+
+    .ui-block.is-landing {
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 20vh;
+      text-align: center;
+    }
+
+    .ui-block.is-landing .ui-inner {
+      align-items: center;
+    }
+
+    .ui-block.is-left {
+      align-items: flex-start;
+      justify-content: center;
+      padding-left: 9vw;
+      text-align: left;
+    }
+
+    .ui-block.is-right {
+      align-items: flex-end;
+      justify-content: center;
+      padding-right: 9vw;
+      text-align: left;
+    }
+
+    .ui-block.is-right-col {
+      align-items: flex-end;
+      justify-content: center;
+      padding-right: 10vw;
+      text-align: left;
+    }
+
+    .ui-block.is-top {
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22vh;
+      text-align: center;
+    }
+
+    .ui-block.is-bottom {
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12vh;
+      text-align: center;
+    }
+
+    .ui-block.is-bottom .ui-inner {
+      align-items: center;
+    }
+
+    .l {
+      display: block;
+      overflow: hidden;
+    }
+
+    .l > span {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .kicker {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .headline {
+      margin: 0;
+      font-size: 4.4rem;
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.012em;
+    }
+
+    .headline.is-landing-title {
+      font-size: 5rem;
+    }
+
+    .headline.is-intro-title {
+      font-size: 3rem;
+      line-height: 1.25;
+      max-width: 52rem;
+      padding: 0 2rem;
+    }
+
+    .subtitle {
+      margin: 1.4rem 0 0;
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1.3;
+      opacity: 0.92;
+    }
+
+    .body-copy {
+      margin: 1.8rem 0 0;
+      font-size: 1.15rem;
+      font-weight: 300;
+      line-height: 1.55;
+      max-width: 31rem;
+      opacity: 0.9;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2.2rem;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9rem 1.5rem;
+      border: 1px solid rgba(238, 239, 242, 0.6);
+      border-radius: 3rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      padding-left: 1.7rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: transparent;
+      white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      pointer-events: auto;
+    }
+
+    .pill-btn:hover {
+      background: var(--ink);
+      color: var(--dark);
+      border-color: var(--ink);
+    }
+
+    .btn-wrap {
+      pointer-events: none;
+    }
+
+    .btn-wrap.is-interactive {
+      pointer-events: auto;
+    }
+
+    .btn-wrap.is-interactive .pill-btn {
+      pointer-events: auto;
+    }
+
+    .btn-wrap:not(.is-interactive) .pill-btn {
+      pointer-events: none;
+    }
+
+    /* Magnifier inside section 3 UI layer */
+    .mag-anchor {
+      position: absolute;
+      left: 25%;
+      bottom: 16.5rem;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .mag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 30rem;
+      height: 30rem;
+      transform: translate(-50%, -50%);
+      visibility: hidden;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .mag-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .mag-cross,
+    .mag-r1,
+    .mag-r2 {
+      transform-origin: 150px 150px;
+    }
+
+    .mag-label {
+      position: absolute;
+      top: 15%;
+      left: 90%;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      text-shadow: 0 0 2.2rem rgba(20, 19, 21, 0.32);
+    }
+
+    .mag-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-top: 0.32rem;
+      flex-shrink: 0;
+    }
+
+    .mag-label-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .mag-label-sub {
+      opacity: 0.6;
+    }
+
+    /* 6. Scroll sections (2600vh total) */
+    .scroll-sections {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .scroll-section {
+      width: 100%;
+    }
+
+    #sky { height: 300vh; }
+    #birds { height: 700vh; }
+    .scroll-section:nth-child(3) { height: 600vh; }
+    #journey { height: 1000vh; }
+
+    /* Tablet (< 1024px) */
+    @media (max-width: 1024px) {
+      html { font-size: 13px; }
+      .hairline { left: 13rem; }
+      .headline { font-size: 3.4rem; }
+      .headline.is-landing-title { font-size: 3.9rem; }
+      .headline.is-intro-title { font-size: 2.8rem; }
+      .ui-block.is-top { padding-top: 18vh; }
+      .ui-block.is-left { padding-left: 4rem; }
+      .ui-block.is-right { padding-right: 4rem; }
+      .ui-block.is-right-col {
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 4rem 10vh;
+        text-align: center;
+      }
+      .ui-block.is-right-col .ui-inner { align-items: center; }
+      .mag-anchor {
+        left: 50%;
+        top: 52%;
+        bottom: auto;
+      }
+      .mag {
+        width: 22rem;
+        height: 22rem;
+      }
+      .mag-label {
+        top: -2.4rem;
+        left: auto;
+        right: 0;
+      }
+    }
+
+    /* Phone (< 744px) */
+    @media (max-width: 744px) {
+      html { font-size: 12px; }
+      .logo { left: 1.6rem; top: 1.6rem; }
+      .vnav { left: 1.6rem; top: 6.2rem; }
+      .menu-btn, .menu-close { right: 1.6rem; top: 1.6rem; }
+      .sound-btn { right: 1.6rem; bottom: 1.6rem; }
+      .hairline { display: none; }
+      .headline { font-size: 2.4rem; }
+      .headline.is-landing-title { font-size: 2.75rem; }
+      .headline.is-intro-title { font-size: 1.9rem; }
+      .ui-block.is-landing { padding-bottom: 17vh; }
+      .ui-block.is-top { padding-top: 17vh; }
+      .body-copy {
+        font-size: 1.1rem;
+        max-width: 100%;
+        padding: 0 1.6rem;
+      }
+      .ui-block.is-left,
+      .ui-block.is-right,
+      .ui-block.is-right-col {
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 1.6rem 14vh;
+        text-align: center;
+      }
+      .ui-block.is-left .ui-inner,
+      .ui-block.is-right .ui-inner,
+      .ui-block.is-right-col .ui-inner {
+        align-items: center;
+      }
+      .mag-anchor {
+        left: 50%;
+        top: 50%;
+        bottom: auto;
+      }
+      .mag {
+        width: 17rem;
+        height: 17rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Loader -->
+  <div class="loader" id="loader">
+    <div class="loader-ring" id="loader-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(238,239,242,.18)" stroke-width="1" />
+        <circle id="loader-arc" cx="50" cy="50" r="48" fill="none" stroke="#eeeff2" stroke-width="1" stroke-dasharray="301.6" stroke-dashoffset="301.6" />
+      </svg>
+      <div class="loader-num" id="loader-num">0</div>
+    </div>
+    <div class="loader-hint">Click anywhere to enable audio</div>
+  </div>
+
+  <!-- 2. WebGL Canvas -->
+  <canvas id="gl"></canvas>
+
+  <!-- 3. Header frame -->
+  <header class="header-frame">
+    <a class="logo" href="#sky" data-nav="sky" aria-label="Northline Migration">
+      <svg viewBox="0 0 28 44" fill="none" stroke="#eeeff2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2 C22 10 25 22 18 33 C16 36 14 38 14 38 C14 38 12 36 10 33 C3 22 6 10 14 2 Z" />
+        <line x1="14" y1="6" x2="14" y2="42" />
+        <line x1="14" y1="14" x2="19.5" y2="11" />
+        <line x1="14" y1="21" x2="8.5" y2="17.5" />
+        <line x1="14" y1="27" x2="19.5" y2="23.5" />
+      </svg>
+      <span class="logo-wordmark">NORTHLINE<br />MIGRATION</span>
+    </a>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <nav class="vnav" aria-label="Sections">
+      <a class="vnav-link" href="#sky" data-nav="sky">The Sky</a>
+      <a class="vnav-link" href="#birds" data-nav="birds">The Birds</a>
+      <a class="vnav-link" href="#journey" data-nav="journey">The Journey</a>
+    </nav>
+
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <button class="sound-btn" id="sound-btn" type="button" aria-label="Toggle wind audio">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- Full-screen menu panel -->
+  <div class="menu-panel" id="menu-panel" aria-hidden="true">
+    <button class="menu-close" id="menu-close" type="button" aria-label="Close menu">✕</button>
+    <a class="menu-link" href="#sky" data-nav="sky">The Sky</a>
+    <a class="menu-link" href="#birds" data-nav="birds">The Birds</a>
+    <a class="menu-link" href="#journey" data-nav="journey">The Journey</a>
+  </div>
+
+  <!-- 4. Scroll prompt -->
+  <div class="scroll-prompt" id="scroll-prompt" aria-hidden="true">
+    <div class="scroll-prompt-text">Scroll to explore</div>
+    <div class="scroll-prompt-line"></div>
+  </div>
+
+  <!-- 5. Four fixed UI layers -->
+  <div class="ui-layer" id="ui-1">
+    <div class="ui-block is-landing" id="blk-landing">
+      <div class="ui-inner">
+        <div class="kicker">Follow the great migration</div>
+        <h1 class="headline is-landing-title">
+          <span class="l"><span>Ten thousand miles</span></span>
+          <span class="l"><span>on white wings</span></span>
+        </h1>
+      </div>
+    </div>
+    <div class="ui-block is-landing" id="blk-intro">
+      <div class="ui-inner">
+        <p class="headline is-intro-title">Every autumn the snow geese leave the Arctic and fly south in flocks so large they turn the sky white.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui-layer" id="ui-2">
+    <div class="ui-block is-center" id="blk-project">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>Introducing</span></span>
+          <span class="l"><span>Northline Migration</span></span>
+        </h2>
+        <p class="subtitle" data-part="subtitle">
+          <span class="l"><span>Tracking the great flyways</span></span>
+        </p>
+        <p class="body-copy" data-part="text">
+          <span class="l"><span>A five-year study that follows the snow geese from the Arctic tundra to the southern lakes, one flock at a time.</span></span>
+        </p>
+        <div class="btn-row btn-wrap" data-part="btn">
+          <a class="pill-btn" href="#journey" data-nav="journey">The Journey</a>
+        </div>
+      </div>
+    </div>
+    <div class="ui-block is-left" id="blk-flyways">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>We will follow</span></span>
+          <span class="l"><span>three flyways</span></span>
+        </h2>
+        <p class="body-copy" data-part="text">
+          <span class="l"><span>From the Arctic coast to the southern wetlands, small tags will map every stop the flocks make on their way south.</span></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui-layer" id="ui-3">
+    <div class="ui-block is-top" id="blk-capture">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>What the ice</span></span>
+          <span class="l"><span>remembers</span></span>
+        </h2>
+      </div>
+    </div>
+    <div class="ui-block is-right-col" id="blk-crystals">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>It starts with</span></span>
+          <span class="l"><span>ice crystals</span></span>
+        </h2>
+        <p class="body-copy" data-part="text">
+          <span class="l"><span>Each winter the lake freezes in thin layers. The crystals hold a record of the cold, and of the open water the geese depend on.</span></span>
+        </p>
+      </div>
+    </div>
+    <div class="mag-anchor" id="mag-anchor">
+      <div class="mag" id="mag">
+        <svg class="mag-svg" viewBox="0 0 300 300" fill="none" stroke="#eeeff2" aria-hidden="true">
+          <g class="mag-cross" id="mag-cross" stroke-width="1">
+            <line x1="150" y1="132" x2="150" y2="118" />
+            <line x1="150" y1="168" x2="150" y2="182" />
+            <line x1="132" y1="150" x2="118" y2="150" />
+            <line x1="168" y1="150" x2="182" y2="150" />
+          </g>
+          <circle class="mag-r1" id="mag-r1" cx="150" cy="150" r="149" stroke-width="1" stroke-dasharray="460 20 2 20" />
+          <circle class="mag-r2" id="mag-r2" cx="150" cy="150" r="138" stroke-width="0.7" stroke-opacity="0.6" stroke-dasharray="2 6" />
+        </svg>
+        <div class="mag-label" id="mag-label">
+          <span class="mag-dot"></span>
+          <div class="mag-label-text">
+            <span>Ice crystals</span>
+            <span class="mag-label-sub">200x zoom</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui-layer" id="ui-4">
+    <div class="ui-block is-right" id="blk-formation">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>Geese fly in</span></span>
+          <span class="l"><span>perfect formation</span></span>
+        </h2>
+        <p class="body-copy" data-part="text">
+          <span class="l"><span>Flying in a V saves each bird energy. They take turns at the front, so the whole flock can cover a thousand miles in a day.</span></span>
+        </p>
+      </div>
+    </div>
+    <div class="ui-block is-bottom" id="blk-close">
+      <div class="ui-inner">
+        <h2 class="headline" data-part="title">
+          <span class="l"><span>Follow the migration</span></span>
+          <span class="l"><span>with us</span></span>
+        </h2>
+        <div class="btn-row btn-wrap" data-part="btn">
+          <a class="pill-btn" href="#sky" data-nav="sky">The Sky</a>
+          <a class="pill-btn" href="#birds" data-nav="birds">The Birds</a>
+          <a class="pill-btn" href="#journey" data-nav="journey">The Journey</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Scroll Sections (2600vh total) -->
+  <main class="scroll-sections">
+    <section class="scroll-section" id="sky"></section>
+    <section class="scroll-section" id="birds"></section>
+    <section class="scroll-section"></section>
+    <section class="scroll-section" id="journey"></section>
+  </main>
+
+  <script type="module">
+    const _imp = (s) => import(/* @vite-ignore */ s);
+    const THREE = await _imp('three');
+    const { GLTFLoader } = await _imp('three/addons/loaders/GLTFLoader.js');
+    const { MeshoptDecoder } = await _imp('three/addons/libs/meshopt_decoder.module.js');
+
+    const { gsap, ScrollTrigger, CustomEase, Lenis } = window;
+    gsap.registerPlugin(ScrollTrigger, CustomEase);
+    CustomEase.create('camInOut', 'M0,0 C0.1,0 0.1,0.1 0.5,0.5 0.9,0.9 0.9,1 1,1');
+    CustomEase.create('customInOut', 'M0,0 C0.32,0.02 0,1 1,1');
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    // ------------------------------------------------------------------
+    // Environment & capabilities
+    // ------------------------------------------------------------------
+    const isPhone = window.innerWidth <= 744;
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const mapRange = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const sineInOut = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) * 0.5;
+    const fract = (v) => v - Math.floor(v);
+
+    // Deterministic seeded PRNG for consistent layout
+    let seed = 42197;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const randRange = (a, b) => a + rand() * (b - a);
+
+    // ------------------------------------------------------------------
+    // Assets (exact URLs)
+    // ------------------------------------------------------------------
+    const ASSET_URLS = {
+      sky: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095523_42e38021-e282-4bb1-9303-f7ee82c85b4a.png&w=1536&q=85',
+      moon: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095521_f376c2d9-751b-4b1a-a09d-8c84ee677b5f.png&w=2048&q=85',
+      dawn: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095524_28275d06-1b89-4b33-b2a0-6b9ffaf2b33b.png&w=1080&q=85',
+      crystal: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_095527_80891eb5-dcaa-4e09-8837-1085b8aca7af.png&w=1024&q=85',
+      gooseVortex: 'https://cdn.jsdelivr.net/gh/MahumSamar/sky-creatures-models@v1/goose-vortex.glb',
+      gooseLow: 'https://cdn.jsdelivr.net/gh/MahumSamar/sky-creatures-models@v1/goose-low.glb',
+      bunting: 'https://cdn.jsdelivr.net/gh/MahumSamar/sky-creatures-models@v1/bunting.glb',
+      owl: 'https://cdn.jsdelivr.net/gh/MahumSamar/sky-creatures-models@v1/owl.glb',
+    };
+
+    // ------------------------------------------------------------------
+    // Exported camera, path & instance data
+    // ------------------------------------------------------------------
+    const CAM_DATA = [
+      {
+        start: 'top top',
+        end: 'bottom top-=35%',
+        pathRangeEnd: 0.6,
+        cameraZOffset: 16,
+        brownian: false,
+        vignette: 0.0,
+        focalLength: [[80, 0], [80, 0.0693]],
+        camMarker: [[0, 0], [1, 1]],
+        tgtMarker: [[0, 0], [1, 1]],
+        uiMarker: [[0, 0], [0.3686, 0.3686]],
+        camPath: [[0, -16.1408, 0], [0, -7.9607, 0]],
+        tgtPath: [[0, -9.3537, 0], [0, -0.5669, 0]],
+      },
+      {
+        start: 'top top+=35%',
+        end: 'bottom top-=35%',
+        pathRangeEnd: 0.82,
+        cameraZOffset: 9.5,
+        brownian: false,
+        vignette: 0.2,
+        focalLength: [[65, -0.0017], [80, 1]],
+        camMarker: [[0, 0], [0, 0.596], [1, 1]],
+        tgtMarker: [[0, 0], [0, 0.596], [1, 1]],
+        uiMarker: [[0, 0.0818], [0, 0.207], [0, 0.3322], [0, 0.4574], [0, 0.5826], [0.3044, 0.7162]],
+        camPath: [
+          [0, -4.7923, -23.277],
+          [0.285, -3.8584, -22.0058],
+          [0.8017, -3.729, -20.9838],
+          [0.9678, -4.6098, -20.7366],
+          [0.9688, -7.3717, -20.7359],
+        ],
+        tgtPath: [
+          [0, -4.7923, -17.8219],
+          [0.5203, -4.4738, -17.8219],
+          [1.2697, -4.4301, -17.8219],
+          [1.6758, -4.8978, -17.8219],
+          [1.7095, -5.8607, -17.8219],
+          [1.7095, -8.4414, -17.8219],
+        ],
+      },
+      {
+        start: 'top top+=35%',
+        end: 'bottom top-=120%',
+        pathRangeEnd: 1.0,
+        cameraZOffset: 50,
+        brownian: true,
+        vignette: 0.45,
+        focalLength: [[80, 0], [80, 0.0763]],
+        camMarker: [[0, 0], [1, 1]],
+        tgtMarker: [[0, 0], [1, 1]],
+        uiMarker: [[0.2902, 0.2892], [0.8276, 0.8273]],
+        camPath: [[0, 41.3504, -25], [0, -12.7566, -25]],
+        tgtPath: [[0, 50.0032, 0], [0, -20.2228, 0]],
+      },
+      {
+        start: 'top top+=100%',
+        end: 'bottom bottom',
+        pathRangeEnd: 0.99,
+        cameraZOffset: 5,
+        brownian: true,
+        vignette: 0.55,
+        focalLength: [[80, 0], [80, 0.0238]],
+        camMarker: [[0, 0], [1, 1]],
+        tgtMarker: [[0, -0.0013], [1, 0.8048], [1, 1]],
+        uiMarker: [[0.2003, 0.2003], [0.4982, 0.4981], [0.6809, 0.6809], [0.8311, 0.831], [0.9287, 0.9287]],
+        camPath: [
+          [0, -6, 55.1432],
+          [0, -6, -0.0855],
+          [0, -6, -1.8722],
+          [-1.2914, -5.9606, -2.3088],
+          [-1.7217, -5.921, -1.4372],
+          [-1.5363, -5.8354, -0.1971],
+          [-0.7147, -5.675, 0.7562],
+          [0.1514, -5.5373, 1.1893],
+          [2.1304, -5.4238, 1.3347],
+          [2.9056, -7.2787, 1.0157],
+          [2.9056, -10.0813, 1.0157],
+        ],
+        tgtPath: [
+          [0, -6, 61.9111],
+          [0, -6, 56.8927],
+          [0, -6, 16.9843],
+          [0, -6, 5.7415],
+          [0, -6, 0.0024],
+        ],
+      },
+    ];
+
+    const SEC2_SHOALS = [
+      [[3.9386, -4.3706, -20.5378], [0.2552, -6.0128, -20.299], [-4.2074, -6.1072, -19.7174]],
+      [[-4.0513, -3.9438, -18.7252], [-2.2827, -3.2139, -17.2501], [0.4138, -4.7276, -13.6991]],
+      [[0.8226, -3.8194, -13.3795], [3.2274, -3.8977, -15.9616], [4.6625, -5.4632, -18.9568]],
+    ];
+
+    const SEC3_FLOCKS = [
+      [[-62.4246, 34.883, 36.2124], [-41.4013, 41.6774, 6.9572], [-6.7597, 39.4798, 35.2546], [-34.7444, 34.8221, 64.1752]],
+      [[-2.5218, 45.2605, 90.0159], [27.4012, 49.1621, 48.127], [76.134, 47.9214, 88.2157], [36.516, 47.6197, 129.3197]],
+    ];
+
+    // Section 4 exported instances: [x, y, z, qx, qy, qz, qw, scale]
+    const SEC4_OWLS = [
+      [0.2293, -5.782, 0.121, 0, -0.866, 0, 0.5, 0.1302],
+      [-2.4474, -4.9895, -1.0082, 0, -0.866, 0, 0.5, 0.1053],
+      [-4.0729, -7.0073, -0.5384, 0, -0.866, 0, 0.5, 0.1165],
+      [0.0943, -7.2004, -1.3249, 0, -0.866, 0, 0.5, 0.1216],
+      [-2.7921, -6.1997, -2.9492, 0, -0.866, 0, 0.5, 0.1165],
+      [-5.4375, -5.3861, -0.6226, 0, -0.866, 0, 0.5, 0.1053],
+      [-0.2489, -5.3505, -2.7199, 0, -0.866, 0, 0.5, 0.07],
+      [0.9414, -4.1919, -1.9893, 0, -0.866, 0, 0.5, 0.07],
+      [-2.8148, -7.8463, -2.4112, 0, -0.866, 0, 0.5, 0.1165],
+      [1.0631, -6.0137, -1.8668, 0, -0.866, 0, 0.5, 0.1216],
+      [-2.2466, -5.405, 0.8027, 0, -0.866, 0, 0.5, 0.0577],
+    ];
+
+    const SEC4_BUNTINGS = [
+      [0, -5.7859, 24.6423, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.2518, -4.9732, 24.6505, 0, -0.866, 0, 0.5, 0.2312],
+      [0.8212, -6.878, 22.9805, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.2213, -6.8306, 23.4943, 0, -0.866, 0, 0.5, 0.2069],
+      [3.6298, -5.9894, 28.446, 0, -0.866, 0, 0.5, 0.2106],
+      [1.1569, -4.2863, 28.9657, 0, -0.866, 0, 0.5, 0.316],
+      [3.8022, -6.7705, 27.2957, 0, -0.866, 0, 0.5, 0.1524],
+      [6.5491, -4.5357, 30.8806, 0, -0.866, 0, 0.5, 0.2067],
+      [1.5946, -6.4361, 27.7526, 0, -0.866, 0, 0.5, 0.2312],
+      [2.4595, -4.2909, 25.8272, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.5749, -6.195, 27.4209, 0, -0.866, 0, 0.5, 0.2312],
+      [-4.9109, -5.4137, 28.3336, 0, -0.866, 0, 0.5, 0.1828],
+      [-1.3317, -3.9771, 27.0224, 0, -0.866, 0, 0.5, 0.1971],
+      [-1.4299, -7.7107, 29.5103, 0, -0.866, 0, 0.5, 0.2016],
+      [-4.9688, -6.5413, 27.1204, 0, -0.866, 0, 0.5, 0.2696],
+      [-5.171, -4.834, 24.7626, 0, -0.866, 0, 0.5, 0.2312],
+      [-1.774, -8.2432, 25.9394, 0, -0.866, 0, 0.5, 0.2312],
+      [-4.663, -6.7618, 23.5495, 0, -0.866, 0, 0.5, 0.2312],
+      [1.3503, -5.3962, 22.9211, 0, -0.866, 0, 0.5, 0.1732],
+      [-2.7071, -7.0425, 20.9801, 0, -0.866, 0, 0.5, 0.1381],
+      [-0.0917, -4.2971, 21.3226, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.261, -4.2971, 22.2908, 0, -0.866, 0, 0.5, 0.2312],
+      [4.0247, -6.1294, 25.0441, 0, -0.866, 0, 0.5, 0.2312],
+      [2.059, -7.1834, 21.8016, 0, -0.866, 0, 0.5, 0.1624],
+      [1.1007, -3.5457, 25.981, 0, -0.866, 0, 0.5, 0.2312],
+      [-4.3559, -5.926, 21.8712, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.4112, -5.2812, 30.1083, 0, -0.866, 0, 0.5, 0.1832],
+      [2.0823, -5.2812, 31.4068, 0, -0.866, 0, 0.5, 0.2312],
+      [4.218, -5.2812, 31.3556, 0, -0.866, 0, 0.5, 0.1867],
+      [4.6426, -5.0472, 23.7933, 0, -0.866, 0, 0.5, 0.2312],
+      [-0.44, -8.5672, 22.3821, 0, -0.866, 0, 0.5, 0.2312],
+      [3.1051, -6.5197, 21.4927, 0, -0.866, 0, 0.5, 0.2312],
+      [4.0544, -3.6935, 22.8033, 0, -0.866, 0, 0.5, 0.2312],
+      [2.6659, -4.5139, 22.3837, 0, -0.866, 0, 0.5, 0.2312],
+      [-3.4825, -8.5197, 22.8959, 0, -0.866, 0, 0.5, 0.2312],
+      [2.541, -8.4596, 26.6973, 0, -0.866, 0, 0.5, 0.2312],
+      [-2.6912, -9.3999, 28.9119, 0, -0.866, 0, 0.5, 0.2312],
+      [-3.0352, -9.9323, 25.341, 0, -0.866, 0, 0.5, 0.2312],
+      [-5.9242, -8.4509, 22.9511, 0, -0.866, 0, 0.5, 0.2312],
+      [-3.9683, -8.7316, 20.3817, 0, -0.866, 0, 0.5, 0.2312],
+      [2.5278, -8.4619, 23.711, 0, -0.866, 0, 0.5, 0.2312],
+      [3.9361, -7.9837, 23.4021, 0, -0.866, 0, 0.5, 0.2312],
+      [5.6959, -6.9469, 29.3327, 0, -0.866, 0, 0.5, 0.3211],
+      [6.2892, -8.1672, 27.7917, 0, -0.866, 0, 0.5, 0.2312],
+      [5.486, -5.2337, 26.9607, 0, -0.866, 0, 0.5, 0.2312],
+      [6.1611, -7.1331, 25.9465, 0, -0.866, 0, 0.5, 0.2312],
+      [-1.9691, -3.5924, 19.966, 0, -0.866, 0, 0.5, 0.2312],
+      [-5.1783, -4.2725, 20.0227, 0, -0.866, 0, 0.5, 0.2312],
+    ];
+
+    const SEC4_GEESE = [
+      [0.1138, -5.7676, 12.7738, 0, 0.5, 0, 0.866, 1.9212],
+      [1.4285, -4.6984, 12.6585, 0, 0.5, 0, 0.866, 1.9212],
+      [-1.0139, -4.7221, 13.216, 0, 0.5, 0, 0.866, 1.9212],
+      [-0.6342, -7.1794, 11.3642, 0, 0.5, 0, 0.866, 1.6552],
+      [3.4916, -5.6152, 15.1383, 0, 0.5, 0, 0.866, 1.7686],
+      [1.7018, -5.2768, 15.1899, 0, 0.5, 0, 0.866, 1.6598],
+      [1.6132, -6.4381, 13.9864, 0, 0.5, 0, 0.866, 1.8559],
+      [-0.7057, -6.598, 14.9674, 0, 0.5, 0, 0.866, 1.9212],
+      [-2.8856, -5.6877, 14.9336, 0, 0.5, 0, 0.866, 1.3729],
+      [-3.43, -6.4319, 13.5592, 0, 0.5, 0, 0.866, 1.9212],
+      [0.0739, -3.7788, 16.3381, 0, 0.5, 0, 0.866, 1.7491],
+      [1.6777, -4.7223, 9.3552, 0, 0.5, 0, 0.866, 1.6867],
+      [-4.1761, -4.2918, 11.9982, 0, 0.5, 0, 0.866, 1.9212],
+      [-2.3848, -5.2006, 10.2251, 0, 0.5, 0, 0.866, 1.9212],
+      [2.9686, -5.0278, 11.6784, 0, 0.5, 0, 0.866, 2.2222],
+      [3.0857, -6.671, 12.7267, 0, 0.5, 0, 0.866, 1.8673],
+      [0.5983, -7.6241, 10.5265, 0, 0.5, 0, 0.866, 1.8043],
+      [-3.5056, -7.1185, 12.4202, 0, 0.5, 0, 0.866, 1.9212],
+      [-0.9026, -4.0141, 9.7944, 0, 0.5, 0, 0.866, 1.2101],
+      [-1.5319, -7.6983, 8.4687, 0, 0.5, 0, 0.866, 1.9212],
+      [1.4491, -7.0915, 11.5896, 0, 0.5, 0, 0.866, 1.0193],
+      [4.4543, -4.4849, 13.3211, 0, 0.5, 0, 0.866, 1.236],
+      [6.0889, -5.6562, 15.8013, 0, 0.5, 0, 0.866, 1.9212],
+      [4.5452, -5.0559, 15.8529, 0, 0.5, 0, 0.866, 1.4639],
+      [4.4719, -6.1775, 14.6494, 0, 0.5, 0, 0.866, 2.1843],
+      [5.5659, -5.0687, 12.3415, 0, 0.5, 0, 0.866, 1.9212],
+      [5.8308, -6.2035, 13.3897, 0, 0.5, 0, 0.866, 1.9212],
+      [3.1702, -7.6922, 11.1896, 0, 0.5, 0, 0.866, 2.3304],
+      [4.1145, -7.1099, 12.2527, 0, 0.5, 0, 0.866, 1.4928],
+      [-0.1559, -2.8256, 12.0241, 0, 0.5, 0, 0.866, 1.9778],
+      [-2.771, -3.6005, 12.4697, 0, 0.5, 0, 0.866, 1.9212],
+      [-0.3495, -2.7697, 8.6877, 0, 0.5, 0, 0.866, 1.9212],
+      [-4.1671, -2.9474, 11.3307, 0, 0.5, 0, 0.866, 1.9212],
+      [-4.2725, -4.0501, 9.5577, 0, 0.5, 0, 0.866, 1.4424],
+      [2.029, -3.4754, 11.061, 0, 0.5, 0, 0.866, 1.9212],
+      [-1.9834, -3.3317, 9.1262, 0, 0.5, 0, 0.866, 1.9212],
+      [1.0502, -3.0854, 14.2267, 0, 0.5, 0, 0.866, 1.9212],
+      [6.4394, -3.3154, 15.6416, 0, 0.5, 0, 0.866, 1.9212],
+      [4.1768, -2.9055, 16.1204, 0, 0.5, 0, 0.866, 1.9212],
+      [5.8729, -3.4915, 12.3384, 0, 0.5, 0, 0.866, 1.9212],
+      [1.9681, -1.4229, 14.9813, 0, 0.5, 0, 0.866, 1.9212],
+      [-0.9095, -3.543, 13.6395, 0, 0.5, 0, 0.866, 2.1978],
+      [7.6325, -3.7812, 14.6616, 0, 0.5, 0, 0.866, 1.9212],
+      [4.3715, -3.019, 12.8502, 0, 0.5, 0, 0.866, 1.4155],
+      [9.0366, -3.3564, 16.3047, 0, 0.5, 0, 0.866, 1.9212],
+      [-5.8058, -5.7817, 14.9336, 0, 0.5, 0, 0.866, 1.9212],
+      [-5.9095, -6.9551, 13.559, 0, 0.5, 0, 0.866, 1.5371],
+      [-3.8026, -5.448, 8.2707, 0, 0.5, 0, 0.866, 1.9212],
+      [-3.7761, -7.9437, 11.44, 0, 0.5, 0, 0.866, 1.6547],
+      [-4.8839, -7.1854, 8.9016, 0, 0.5, 0, 0.866, 1.443],
+      [0.4452, -8.0283, 8.9016, 0, 0.5, 0, 0.866, 1.9212],
+      [3.1838, -7.8373, 8.9016, 0, 0.5, 0, 0.866, 1.9212],
+      [3.8984, -2.813, 11.061, 0, 0.5, 0, 0.866, 1.9212],
+      [6.0081, -7.4162, 12.2527, 0, 0.5, 0, 0.866, 1.9212],
+      [-4.1876, -8.1582, 8.4687, 0, 0.5, 0, 0.866, 1.9212],
+      [-6.6309, -6.2076, 10.9143, 0, 0.5, 0, 0.866, 1.9212],
+    ];
+
+    // ------------------------------------------------------------------
+    // Wind Audio (Web Audio brown noise + modulated 600Hz lowpass)
+    // ------------------------------------------------------------------
+    const soundBtn = document.getElementById('sound-btn');
+    let audioCtx = null;
+    let windGain = null;
+    let soundOn = false;
+
+    function initWindAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      const length = audioCtx.sampleRate * 4;
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 3.5;
+      }
+      // Crossfade loop ends smoothly
+      const fade = Math.floor(audioCtx.sampleRate * 0.2);
+      for (let i = 0; i < fade; i++) {
+        const t = i / fade;
+        data[length - fade + i] = data[length - fade + i] * (1 - t) + data[i] * t;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 600;
+      filter.Q.value = 0.8;
+
+      const lfo = audioCtx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.07;
+
+      const lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 260;
+
+      windGain = audioCtx.createGain();
+      windGain.gain.value = 0;
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      src.connect(filter);
+      filter.connect(windGain);
+      windGain.connect(audioCtx.destination);
+
+      src.start();
+      lfo.start();
+    }
+
+    function setSound(enable) {
+      if (enable) initWindAudio();
+      if (!audioCtx || !windGain) return;
+      if (enable && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      soundOn = enable;
+      soundBtn.classList.toggle('is-on', soundOn);
+      const now = audioCtx.currentTime;
+      windGain.gain.cancelScheduledValues(now);
+      windGain.gain.setValueAtTime(windGain.gain.value, now);
+      windGain.gain.linearRampToValueAtTime(soundOn ? 0.5 : 0, now + 0.8);
+    }
+
+    soundBtn.addEventListener('click', () => setSound(!soundOn));
+    document.getElementById('loader').addEventListener('click', () => {
+      if (!soundOn) setSound(true);
+    });
+
+    // ------------------------------------------------------------------
+    // Renderer & Software WebGL Guard
+    // ------------------------------------------------------------------
+    const canvas = document.getElementById('gl');
+    const isSoftwareGl = (() => {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl) return true;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param) || '');
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+
+    const getDPR = () => (isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isPhone ? 1.75 : 1.5));
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let viewDPR = getDPR();
+    renderer.setPixelRatio(viewDPR);
+    renderer.setSize(viewW, viewH, false);
+
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+
+    // ------------------------------------------------------------------
+    // Asset loading & geometry preparation
+    // ------------------------------------------------------------------
+    const loaderArc = document.getElementById('loader-arc');
+    const loaderNum = document.getElementById('loader-num');
+    const loadTracker = { pct: 0 };
+    const totalAssets = 8;
+    let loadedAssets = 0;
+
+    function bumpLoadProgress() {
+      loadedAssets++;
+      const target = Math.min(100, (loadedAssets / totalAssets) * 100);
+      gsap.to(loadTracker, {
+        pct: target,
+        duration: 0.6,
+        ease: 'power2.out',
+        overwrite: true,
+        onUpdate: () => {
+          const p = loadTracker.pct;
+          loaderArc.setAttribute('stroke-dashoffset', String(301.6 * (1 - p / 100)));
+          loaderNum.textContent = String(Math.round(p));
+        },
+      });
+    }
+
+    const texLoader = new THREE.TextureLoader();
+    texLoader.setCrossOrigin('anonymous');
+
+    function loadTex(url, opts = {}) {
+      return new Promise((resolve) => {
+        texLoader.load(
+          url,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            if (opts.wrapS) tex.wrapS = opts.wrapS;
+            if (opts.wrapT) tex.wrapT = opts.wrapT;
+            tex.needsUpdate = true;
+            bumpLoadProgress();
+            resolve(tex);
+          },
+          undefined,
+          () => {
+            // Fallback 1x1 neutral texture so rendering never breaks
+            const dt = new THREE.DataTexture(new Uint8Array([128, 128, 132, 255]), 1, 1);
+            dt.colorSpace = THREE.SRGBColorSpace;
+            dt.needsUpdate = true;
+            bumpLoadProgress();
+            resolve(dt);
+          }
+        );
+      });
+    }
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    function prepareBirdGeometry(mesh, isOwl) {
+      const src = mesh.geometry;
+      const geo = new THREE.BufferGeometry();
+      if (src.index) {
+        const idxAttr = src.index;
+        const idxArr = new Uint32Array(idxAttr.count);
+        for (let i = 0; i < idxAttr.count; i++) idxArr[i] = idxAttr.getX(i);
+        geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+      }
+      for (const name of Object.keys(src.attributes)) {
+        const attr = src.attributes[name];
+        const itemSize = attr.itemSize;
+        const count = attr.count;
+        const out = new Float32Array(count * itemSize);
+        const hasGetComp = typeof attr.getComponent === 'function';
+        for (let i = 0; i < count; i++) {
+          for (let c = 0; c < itemSize; c++) {
+            out[i * itemSize + c] = hasGetComp
+              ? attr.getComponent(i, c)
+              : (c === 0 ? attr.getX(i) : c === 1 ? attr.getY(i) : c === 2 ? attr.getZ(i) : attr.getW(i));
+          }
+        }
+        geo.setAttribute(name, new THREE.BufferAttribute(out, itemSize));
+      }
+
+      geo.applyMatrix4(mesh.matrixWorld);
+      if (isOwl) {
+        geo.rotateX(Math.PI / 2);
+        geo.rotateY(Math.PI / 2);
+      }
+
+      geo.computeBoundingBox();
+      const box = geo.boundingBox;
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+
+      geo.translate(-center.x, -center.y, -center.z);
+      const spanZ = size.z > 1e-6 ? size.z : 1;
+      const inv = 1 / spanZ;
+      geo.scale(inv, inv, inv);
+      geo.computeVertexNormals();
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    function loadBird(url, isOwl = false) {
+      return new Promise((resolve) => {
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            gltf.scene.updateMatrixWorld(true);
+            let foundMesh = null;
+            gltf.scene.traverse((c) => {
+              if (!foundMesh && c.isMesh) foundMesh = c;
+            });
+            let geo;
+            let map = null;
+            if (foundMesh) {
+              geo = prepareBirdGeometry(foundMesh, isOwl);
+              const mat = Array.isArray(foundMesh.material) ? foundMesh.material[0] : foundMesh.material;
+              if (mat && mat.map) {
+                map = mat.map;
+                map.colorSpace = THREE.SRGBColorSpace;
+                map.anisotropy = 4;
+              }
+            } else {
+              geo = new THREE.ConeGeometry(0.15, 0.5, 4);
+              geo.rotateZ(-Math.PI / 2);
+            }
+            bumpLoadProgress();
+            resolve({ geometry: geo, map });
+          },
+          undefined,
+          () => {
+            const geo = new THREE.ConeGeometry(0.15, 0.5, 4);
+            geo.rotateZ(-Math.PI / 2);
+            bumpLoadProgress();
+            resolve({ geometry: geo, map: null });
+          }
+        );
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Shared bird material (with wing flap vertex shader) & particles
+    // ------------------------------------------------------------------
+    const sharedTimeUniform = { value: 0 };
+    const sharedViewportH = { value: viewH * viewDPR };
+
+    function createBirdInstancedMesh(birdAsset, count, opts = {}) {
+      const geo = birdAsset.geometry.clone();
+      const phases = new Float32Array(count);
+      for (let i = 0; i < count; i++) phases[i] = rand() * 100;
+      geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
+
+      const mat = new THREE.MeshLambertMaterial({
+        map: birdAsset.map || null,
+        color: 0xffffff,
+        side: THREE.DoubleSide,
+        fog: true,
+        emissive: opts.emissive ? new THREE.Color(opts.emissive) : new THREE.Color(0x000000),
+        transparent: Boolean(opts.transparent),
+        opacity: opts.opacity !== undefined ? opts.opacity : 1,
+        depthWrite: opts.depthWrite !== undefined ? opts.depthWrite : true,
+      });
+
+      const uFlapAmp = { value: opts.flapAmp ?? 0.14 };
+      const uFlapFreq = { value: opts.flapFreq ?? 11 };
+
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = sharedTimeUniform;
+        shader.uniforms.uFlapAmp = uFlapAmp;
+        shader.uniforms.uFlapFreq = uFlapFreq;
+        shader.vertexShader =
+          `attribute float aPhase;
+           uniform float uTime;
+           uniform float uFlapAmp;
+           uniform float uFlapFreq;\n` +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+             float wTip = pow(clamp(abs(position.z) / 0.5, 0.0, 1.0), 1.5);
+             float fl = sin(uTime * uFlapFreq * (0.85 + 0.3 * fract(aPhase * 0.37)) + aPhase);
+             transformed.y += uFlapAmp * wTip * fl;
+             transformed.z *= 1.0 - 0.08 * wTip * max(fl, 0.0);`
+          );
+      };
+      mat.customProgramCacheKey = () => 'bird-flap-v1';
+
+      const mesh = new THREE.InstancedMesh(geo, mat, count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      return { mesh, material: mat, phases };
+    }
+
+    function createSoftParticles(count, bounds, opts = {}) {
+      const positions = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const rands = new Float32Array(count);
+      const [minX, maxX] = bounds.x;
+      const [minY, maxY] = bounds.y;
+      const [minZ, maxZ] = bounds.z;
+      const [minS, maxS] = opts.size || [0.02, 0.06];
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = randRange(minX, maxX);
+        positions[i * 3 + 1] = randRange(minY, maxY);
+        positions[i * 3 + 2] = randRange(minZ, maxZ);
+        sizes[i] = randRange(minS, maxS);
+        rands[i] = rand();
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+      geo.setAttribute('aRand', new THREE.BufferAttribute(rands, 1));
+
+      const uniforms = THREE.UniformsUtils.merge([
+        THREE.UniformsLib.fog,
+        {
+          uTime: sharedTimeUniform,
+          uViewportH: sharedViewportH,
+          uSize: { value: opts.sizeScale ?? 1.0 },
+          uOpacity: { value: opts.opacity ?? 0.4 },
+          uSoft: { value: opts.soft ?? 0.6 },
+          uFall: { value: opts.fall ?? 0.0 },
+          uMinY: { value: minY },
+          uWrap: { value: opts.wrap ?? (maxY - minY) },
+          uColor: { value: new THREE.Color(opts.color || 0xeeeff2) },
+        },
+      ]);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms,
+        fog: true,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute float aSize;
+          attribute float aRand;
+          uniform float uTime;
+          uniform float uViewportH;
+          uniform float uSize;
+          uniform float uFall;
+          uniform float uMinY;
+          uniform float uWrap;
+          #include <fog_pars_vertex>
+          void main() {
+            vec3 pos = position;
+            if (uFall > 0.0) {
+              pos.y = uMinY + mod(pos.y - uMinY - uFall * uTime * (0.4 + 0.6 * aRand), uWrap);
+              pos.x += sin(uTime * 0.3 + aRand * 6.2831853) * 0.25 * uFall;
+            }
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+            gl_PointSize = clamp(uSize * aSize * (uViewportH * 0.5) / max(-mvPosition.z, 0.01), 0.5, 512.0);
+            #include <fog_vertex>
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          uniform float uSoft;
+          uniform vec3 uColor;
+          #include <fog_pars_fragment>
+          void main() {
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            float alpha = (1.0 - smoothstep(1.0 - uSoft, 1.0, d)) * uOpacity;
+            if (alpha < 0.001) discard;
+            #ifdef USE_FOG
+              #ifdef FOG_EXP2
+                float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+              #else
+                float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+              #endif
+              alpha *= (1.0 - clamp(fogFactor, 0.0, 1.0));
+            #endif
+            gl_FragColor = vec4(uColor, alpha);
+          }
+        `,
+      });
+
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      return { points, material: mat };
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable math scratch objects (zero per-frame GC)
+    // ------------------------------------------------------------------
+    const _worldUp = new THREE.Vector3(0, 1, 0);
+    const _fallbackUp = new THREE.Vector3(0, 0, 1);
+    const _vX = new THREE.Vector3();
+    const _vY = new THREE.Vector3();
+    const _vZ = new THREE.Vector3();
+    const _vPos = new THREE.Vector3();
+    const _vTan = new THREE.Vector3();
+    const _vNorm = new THREE.Vector3();
+    const _vBinorm = new THREE.Vector3();
+    const _vDir = new THREE.Vector3();
+    const _mat4 = new THREE.Matrix4();
+    const _quat = new THREE.Quaternion();
+    const _q1 = new THREE.Quaternion();
+    const _q2 = new THREE.Quaternion();
+    const _e1 = new THREE.Euler();
+    const _e2 = new THREE.Euler();
+    const _scaleVec = new THREE.Vector3();
+    const _brownPos = new THREE.Vector3();
+    const _brownEuler = new THREE.Euler();
+    const _brownQuat = new THREE.Quaternion();
+    const _brownMat = new THREE.Matrix4();
+    const _oneVec = new THREE.Vector3(1, 1, 1);
+    const _rotY180 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+
+    function composeBirdBasis(pos, dir, scale) {
+      _vX.copy(dir).normalize();
+      _vZ.crossVectors(_vX, _worldUp);
+      if (_vZ.lengthSq() < 1e-6) {
+        _vZ.crossVectors(_vX, _fallbackUp);
+      }
+      _vZ.normalize();
+      _vY.crossVectors(_vZ, _vX).normalize();
+      _mat4.makeBasis(_vX, _vY, _vZ);
+      const e = _mat4.elements;
+      e[0] *= scale; e[1] *= scale; e[2] *= scale;
+      e[4] *= scale; e[5] *= scale; e[6] *= scale;
+      e[8] *= scale; e[9] *= scale; e[10] *= scale;
+      e[12] = pos.x; e[13] = pos.y; e[14] = pos.z;
+      return _mat4;
+    }
+
+    function createGradientSkyDome(radius, topHex, midHex, botHex, glowHex, glowDir, glowPow) {
+      const geo = new THREE.SphereGeometry(radius, 32, 24);
+      const mat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          uTop: { value: new THREE.Color(topHex) },
+          uMid: { value: new THREE.Color(midHex) },
+          uBot: { value: new THREE.Color(botHex) },
+          uGlow: { value: new THREE.Color(glowHex) },
+          uGlowDir: { value: new THREE.Vector3(...glowDir).normalize() },
+          uGlowPow: { value: glowPow },
+        },
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop;
+          uniform vec3 uMid;
+          uniform vec3 uBot;
+          uniform vec3 uGlow;
+          uniform vec3 uGlowDir;
+          uniform float uGlowPow;
+          varying vec3 vDir;
+          void main() {
+            vec3 d = normalize(vDir);
+            vec3 col = d.y >= 0.0
+              ? mix(uMid, uTop, clamp(d.y / 0.8, 0.0, 1.0))
+              : mix(uMid, uBot, clamp(-d.y / 0.6, 0.0, 1.0));
+            col += uGlow * pow(max(dot(d, uGlowDir), 0.0), uGlowPow);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = -10;
+      return mesh;
+    }
+
+    // ------------------------------------------------------------------
+    // Build Scene 1 — The Vortex
+    // ------------------------------------------------------------------
+    function buildScene1(assets) {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#1d1b1d');
+      scene.fog = new THREE.Fog('#55525a', 12, 42);
+
+      const camera = new THREE.PerspectiveCamera(45, viewW / viewH, 0.1, 200);
+      camera.up.set(0, 0, 1);
+
+      scene.add(new THREE.HemisphereLight('#f4f4f8', '#c9c8cf', 2.4));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
+      dirLight.position.set(0.3, 1, 0.2);
+      scene.add(dirLight);
+
+      // Sky disc facing down at the camera below
+      const skyGeo = new THREE.PlaneGeometry(90, 90);
+      skyGeo.rotateX(Math.PI / 2);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          uSky: { value: assets.sky },
+          uTime: sharedTimeUniform,
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uSky;
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            vec2 c = (vUv - 0.5) / 0.13;
+            float r = length(c);
+            float a = uTime * 0.01;
+            float ca = cos(a), sa = sin(a);
+            vec2 suv = (mat2(ca, -sa, sa, ca) * c * 0.42) + 0.5;
+            vec3 sky = texture2D(uSky, suv).rgb;
+            vec3 col = pow(max(sky, 0.0), vec3(1.3)) * 0.8;
+            col = mix(col, vec3(0.13, 0.125, 0.135), smoothstep(0.35, 1.25, r) * 0.85);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      const skyDisc = new THREE.Mesh(skyGeo, skyMat);
+      skyDisc.position.set(0, 0, 0);
+      skyDisc.renderOrder = -10;
+      scene.add(skyDisc);
+
+      // Vortex closed CatmullRom loop through 8 points on horizontal circle r=4.5
+      const center = new THREE.Vector3(-0.1145, -6.0547, 0);
+      const loopPts = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        loopPts.push(new THREE.Vector3(center.x + Math.cos(ang) * 4.5, center.y, center.z + Math.sin(ang) * 4.5));
+      }
+      const loop = new THREE.CatmullRomCurve3(loopPts, true, 'catmullrom', 0.85);
+      const SAMPLES = 512;
+      const samplePos = new Array(SAMPLES);
+      const sampleTan = new Array(SAMPLES);
+      for (let i = 0; i < SAMPLES; i++) {
+        const u = i / SAMPLES;
+        samplePos[i] = loop.getPointAt(u);
+        sampleTan[i] = loop.getTangentAt(u).normalize();
+      }
+
+      const gooseCount = isPhone ? 1000 : 2000;
+      const geese = createBirdInstancedMesh(assets.gooseVortex, gooseCount, {
+        emissive: '#2a2a2e',
+        flapAmp: 0.16,
+        flapFreq: 13,
+      });
+      scene.add(geese.mesh);
+
+      const gStart = new Float32Array(gooseCount);
+      const gSpeed = new Float32Array(gooseCount);
+      const gOffN = new Float32Array(gooseCount);
+      const gOffY = new Float32Array(gooseCount);
+      const gOffT = new Float32Array(gooseCount);
+      const gScale = new Float32Array(gooseCount);
+      for (let i = 0; i < gooseCount; i++) {
+        gStart[i] = rand();
+        gSpeed[i] = clamp(rand(), 0.5, 1.0);
+        gOffN[i] = randRange(-1, 1);
+        gOffY[i] = randRange(-3, 3);
+        gOffT[i] = randRange(-1, 1);
+        gScale[i] = randRange(0.3, 1.0) * 0.78;
+      }
+
+      const snow = createSoftParticles(
+        isPhone ? 1500 : 3000,
+        { x: [-10, 10], y: [-16, 0], z: [-10, 10] },
+        { size: [0.022, 0.066], opacity: 0.352, soft: 0.6 }
+      );
+      scene.add(snow.points);
+
+      function update(elapsed) {
+        for (let i = 0; i < gooseCount; i++) {
+          const u = fract(gStart[i] + elapsed * 0.1 * gSpeed[i]);
+          const fIdx = u * SAMPLES;
+          const i0 = Math.floor(fIdx) % SAMPLES;
+          const i1 = (i0 + 1) % SAMPLES;
+          const frac = fIdx - Math.floor(fIdx);
+
+          _vPos.lerpVectors(samplePos[i0], samplePos[i1], frac);
+          _vTan.lerpVectors(sampleTan[i0], sampleTan[i1], frac).normalize();
+          _vNorm.crossVectors(_vTan, _worldUp).normalize();
+
+          _vPos.addScaledVector(_vNorm, gOffN[i]);
+          _vPos.y += gOffY[i];
+          _vPos.addScaledVector(_vTan, gOffT[i]);
+
+          geese.mesh.setMatrixAt(i, composeBirdBasis(_vPos, _vTan, gScale[i]));
+        }
+        geese.mesh.instanceMatrix.needsUpdate = true;
+      }
+
+      return { scene, camera, update };
+    }
+
+    // ------------------------------------------------------------------
+    // Build Scene 2 — The Moon
+    // ------------------------------------------------------------------
+    function buildScene2(assets) {
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2('#1f1d20', 0.022);
+
+      const camera = new THREE.PerspectiveCamera(45, viewW / viewH, 0.1, 2000);
+
+      const skyDome = createGradientSkyDome(900, '#3a373d', '#201e22', '#0f0e10', '#1c1b1f', [0, 0.55, 1], 3.0);
+      scene.add(skyDome);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.6);
+      dirLight.position.set(-2, 3, -6);
+      scene.add(dirLight);
+
+      // Light shafts
+      const shaftGeo = new THREE.PlaneGeometry(70, 50);
+      const shaftMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        fog: false,
+        uniforms: { uTime: sharedTimeUniform },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = vUv - vec2(0.5, 1.05);
+            float a = atan(p.x, -p.y);
+            float rays = pow(0.5 + 0.5 * sin(a * 23.0 + uTime * 0.15) * sin(a * 37.0 - uTime * 0.11 + 1.3), 3.0);
+            float mask = smoothstep(1.05, 0.1, length(p)) * smoothstep(0.7, 0.0, abs(a));
+            vec3 col = vec3(0.85, 0.86, 0.9) * rays * mask * 0.06;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      const shafts = new THREE.Mesh(shaftGeo, shaftMat);
+      shafts.position.set(0, 4, 4);
+      scene.add(shafts);
+
+      // Moon group
+      const moonGroup = new THREE.Group();
+      moonGroup.position.set(0, -4.7923, -17.8219);
+      moonGroup.quaternion.set(-0.159, 0, 0, 0.9873);
+      moonGroup.scale.setScalar(2.834);
+      scene.add(moonGroup);
+
+      const moonMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.355, 96, 64),
+        new THREE.MeshStandardMaterial({
+          map: assets.moon,
+          roughness: 1,
+          metalness: 0,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: assets.moon,
+          emissiveIntensity: 0.38,
+        })
+      );
+      moonGroup.add(moonMesh);
+
+      // Moon glow billboard
+      const glowGeo = new THREE.PlaneGeometry(2.3 * 2.834, 2.3 * 2.834);
+      const glowMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          void main() {
+            float r = length(vUv - 0.5) * 2.0;
+            float g = smoothstep(1.0, 0.33, r) * 0.45 + smoothstep(0.5, 0.33, r) * 0.25;
+            gl_FragColor = vec4(vec3(0.92, 0.93, 0.96) * g * 0.34, 1.0);
+          }
+        `,
+      });
+      const moonGlow = new THREE.Mesh(glowGeo, glowMat);
+      moonGlow.position.copy(moonGroup.position);
+      scene.add(moonGlow);
+
+      // Snowflake bokeh & dust
+      const bokeh = createSoftParticles(
+        100,
+        { x: [-7, 7], y: [-11, 1], z: [-26, -12] },
+        { size: [0.2, 0.6], opacity: 0.42, soft: 0.85, fall: 0.35, wrap: 7 }
+      );
+      scene.add(bokeh.points);
+
+      const dust = createSoftParticles(
+        1200,
+        { x: [-10, 10], y: [-12, 3], z: [-30, -8] },
+        { size: [0.015, 0.04], opacity: 0.35, soft: 0.5, fall: 0.5 }
+      );
+      scene.add(dust.points);
+
+      // Three goose shoals of 50
+      const shoals = SEC2_SHOALS.map((pts, idx) => {
+        const curve = new THREE.CatmullRomCurve3(
+          pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+          false,
+          'centripetal'
+        );
+        const count = 50;
+        const inst = createBirdInstancedMesh(assets.gooseLow, count, {
+          flapAmp: 0.14,
+          flapFreq: 11,
+        });
+        scene.add(inst.mesh);
+        const cycle = randRange(16, 22);
+        const birds = [];
+        for (let i = 0; i < count; i++) {
+          birds.push({
+            offN: randRange(-0.5, 0.5),
+            offB: randRange(-0.35, 0.35),
+            offT: randRange(-0.6, 0.6),
+            jitter: randRange(-0.06, 0.06),
+            scale: randRange(0.22, 0.34),
+          });
+        }
+        return { curve, inst, cycle, idx, birds };
+      });
+
+      let spin = 0;
+      let dragVelocity = 0;
+
+      function addDrag(dx) {
+        dragVelocity += dx * 0.0004;
+      }
+
+      function update(elapsed, dtMs, deltaCamPath) {
+        skyDome.position.copy(camera.position);
+        moonGlow.lookAt(camera.position);
+
+        const speedMult = Math.min(1 + Math.abs(deltaCamPath) * 3000, 13.043);
+        spin += 1e-4 * Math.PI * 2 * speedMult * (dtMs / 16) + dragVelocity;
+        dragVelocity *= Math.pow(0.92, dtMs / 16);
+        moonMesh.rotation.y = spin;
+
+        for (let s = 0; s < shoals.length; s++) {
+          const sh = shoals[s];
+          const baseP = fract(elapsed / sh.cycle + sh.idx * 0.33);
+          for (let i = 0; i < sh.birds.length; i++) {
+            const b = sh.birds[i];
+            const u = fract(baseP + b.jitter);
+            const endFade = smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.92, u);
+            if (endFade <= 0.0001) {
+              _mat4.makeScale(0, 0, 0);
+              sh.inst.mesh.setMatrixAt(i, _mat4);
+              continue;
+            }
+            sh.curve.getPointAt(u, _vPos);
+            sh.curve.getTangentAt(u, _vTan).normalize();
+            _vNorm.crossVectors(_vTan, _worldUp).normalize();
+            _vBinorm.crossVectors(_vNorm, _vTan).normalize();
+
+            _vPos.addScaledVector(_vNorm, b.offN);
+            _vPos.addScaledVector(_vBinorm, b.offB);
+            _vPos.addScaledVector(_vTan, b.offT);
+
+            sh.inst.mesh.setMatrixAt(i, composeBirdBasis(_vPos, _vTan, b.scale * endFade));
+          }
+          sh.inst.mesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      return { scene, camera, update, addDrag };
+    }
+
+    // ------------------------------------------------------------------
+    // Build Scene 3 — Frozen Dawn
+    // ------------------------------------------------------------------
+    function buildScene3(assets) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, viewW / viewH, 0.1, 3000);
+      const uSun = { value: 0 };
+
+      const DOME_COL_GLSL = `
+        uniform sampler2D uDawn;
+        uniform float uSun;
+        vec3 domeCol(vec3 dir, float sunK) {
+          float el = asin(clamp(dir.y, -1.0, 1.0));
+          float az = atan(dir.x, dir.z);
+          float v = clamp((el - radians(-6.0)) / (radians(28.0) - radians(-6.0)), 0.0, 1.0);
+          float u = 0.5 + az / 2.3;
+          u = abs(fract(u * 0.5) * 2.0 - 1.0);
+          u = 0.15 + u * 0.7;
+          vec3 img = texture2D(uDawn, vec2(u, mix(0.6, 0.95, v))).rgb;
+          img = mix(img, vec3(0.3, 0.29, 0.31), smoothstep(radians(24.0), radians(55.0), el));
+          vec3 sunDir = normalize(vec3(0.0, mix(-0.02, 0.06, uSun), 1.0));
+          float s = max(dot(dir, sunDir), 0.0);
+          img += vec3(1.0, 0.97, 0.92) * (pow(s, 900.0) * 1.6 * sunK + pow(s, 60.0) * 0.25 + pow(s, 8.0) * 0.1) * mix(0.55, 1.0, uSun);
+          return img * mix(0.78, 1.0, uSun);
+        }
+      `;
+
+      // Sky dome
+      const domeGeo = new THREE.SphereGeometry(1500, 48, 32);
+      const domeMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          uDawn: { value: assets.dawn },
+          uSun,
+        },
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          ${DOME_COL_GLSL}
+          varying vec3 vDir;
+          void main() {
+            gl_FragColor = vec4(domeCol(normalize(vDir), 1.0), 1.0);
+          }
+        `,
+      });
+      const skyDome = new THREE.Mesh(domeGeo, domeMat);
+      skyDome.renderOrder = -10;
+      scene.add(skyDome);
+
+      // Frozen lake
+      const lakeGeo = new THREE.PlaneGeometry(4000, 4000);
+      lakeGeo.rotateX(-Math.PI / 2);
+      const lakeMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: {
+          uDawn: { value: assets.dawn },
+          uIceNoise: { value: assets.sky },
+          uSun,
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uIceNoise;
+          ${DOME_COL_GLSL}
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 toFrag = vWorldPos - cameraPosition;
+            float dist = length(toFrag);
+            vec3 V = toFrag / max(dist, 0.0001);
+
+            float n1 = texture2D(uIceNoise, vWorldPos.xz * 0.004).r;
+            float n2 = texture2D(uIceNoise, vWorldPos.xz * 0.021 + 0.3).r;
+            float n3 = texture2D(uIceNoise, vWorldPos.xz * 0.09).r;
+
+            vec3 base = mix(vec3(0.43, 0.43, 0.46), vec3(0.78, 0.78, 0.8), n1 * 0.6 + n2 * 0.4);
+            float cracks = smoothstep(0.02, 0.0, abs(n2 - 0.52)) * 0.5 + smoothstep(0.015, 0.0, abs(n3 - 0.5)) * 0.25;
+            base = mix(base, vec3(0.93, 0.94, 0.96), clamp(cracks, 0.0, 1.0));
+
+            vec3 col;
+            if (cameraPosition.y >= 0.0) {
+              vec3 reflDir = normalize(reflect(V, vec3(0.0, 1.0, 0.0)) + vec3((n2 - 0.5) * 0.06, 0.0, (n3 - 0.5) * 0.06));
+              vec3 refl = domeCol(reflDir, 0.0);
+              float fresnel = 0.25 + 0.75 * pow(1.0 - max(-V.y, 0.0), 5.0);
+              col = mix(base, refl, fresnel * 0.8);
+              vec3 horizDir = normalize(vec3(V.x, -0.02, V.z));
+              col = mix(col, domeCol(horizDir, 0.0), smoothstep(250.0, 1400.0, dist));
+            } else {
+              float up = clamp(V.y, 0.0, 1.0);
+              col = mix(vec3(0.16, 0.155, 0.165), vec3(0.72, 0.72, 0.75) * (0.7 + 0.5 * n2), pow(up, 1.2));
+              col = mix(col, vec3(0.93, 0.94, 0.96), clamp(cracks, 0.0, 1.0) * (0.55 + 0.45 * up));
+              col = mix(col, vec3(0.12, 0.115, 0.125), smoothstep(10.0, 120.0, dist));
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      const lake = new THREE.Mesh(lakeGeo, lakeMat);
+      lake.position.y = 0;
+      scene.add(lake);
+
+      // Under-ice volume box
+      const underBox = new THREE.Mesh(
+        new THREE.BoxGeometry(600, 300, 600),
+        new THREE.MeshBasicMaterial({ color: '#121113', side: THREE.BackSide })
+      );
+      underBox.position.set(0, -150.5, 0);
+      scene.add(underBox);
+
+      scene.add(new THREE.HemisphereLight('#f2efe9', '#6a6770', 2.2));
+      const dirLight = new THREE.DirectionalLight('#fff5e6', 1.5);
+      dirLight.position.set(0, 0.4, 1);
+      scene.add(dirLight);
+
+      // Ice crystal particles under the ice
+      const icePts = createSoftParticles(
+        isPhone ? 2500 : 5000,
+        { x: [-40, 40], y: [-30, -0.5], z: [-40, 60] },
+        { size: [0.02, 0.07], opacity: 0.5, soft: 0.6 }
+      );
+      scene.add(icePts.points);
+
+      // Falling snow above the ice
+      const snowPts = createSoftParticles(
+        isPhone ? 1250 : 2500,
+        { x: [-60, 60], y: [-2, 70], z: [-40, 80] },
+        { size: [0.05, 0.14], opacity: 0.45, soft: 0.6, fall: 1.2, wrap: 40 }
+      );
+      scene.add(snowPts.points);
+
+      // Two geese V-formation flocks (11 birds each)
+      const flocks = SEC3_FLOCKS.map((pts, idx) => {
+        const curve = new THREE.CatmullRomCurve3(
+          pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+          true,
+          'centripetal'
+        );
+        const inst = createBirdInstancedMesh(assets.gooseLow, 11, {
+          flapAmp: 0.14,
+          flapFreq: 10,
+        });
+        scene.add(inst.mesh);
+        return { curve, inst, lap: idx === 0 ? 58 : 66, offset: idx * 0.5 };
+      });
+
+      // Sun billboard
+      const sunMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+        uniforms: {
+          uTime: sharedTimeUniform,
+          uSun,
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uSun;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = (vUv - 0.5) * 2.0;
+            float r = length(p);
+            float a = atan(p.y, p.x);
+            float rays = pow(0.5 + 0.5 * sin(a * 18.0 + uTime * 0.05) * sin(a * 29.0 - uTime * 0.04 + 2.0), 4.0);
+            float g = (smoothstep(1.0, 0.0, r) * rays * 0.35 + smoothstep(0.5, 0.0, r) * 0.15) * mix(0.4, 1.0, uSun);
+            gl_FragColor = vec4(vec3(1.0, 0.97, 0.92) * g * 0.8, 1.0);
+          }
+        `,
+      });
+      const sunBillboard = new THREE.Mesh(new THREE.PlaneGeometry(430, 430), sunMat);
+      scene.add(sunBillboard);
+
+      const _sunDir = new THREE.Vector3();
+
+      function update(elapsed, camPath) {
+        const sVal = smoothstep(0, 0.7, camPath);
+        uSun.value = sVal;
+
+        skyDome.position.copy(camera.position);
+        snowPts.points.visible = camera.position.y >= -2;
+
+        _sunDir.set(0, -0.02 + 0.08 * sVal, 1).normalize();
+        sunBillboard.visible = camera.position.y >= 0;
+        if (sunBillboard.visible) {
+          sunBillboard.position.copy(camera.position).addScaledVector(_sunDir, 1400);
+          sunBillboard.lookAt(camera.position);
+        }
+
+        for (let f = 0; f < flocks.length; f++) {
+          const fl = flocks[f];
+          const u = fract(elapsed / fl.lap + fl.offset);
+          fl.curve.getPointAt(u, _vPos);
+          fl.curve.getTangentAt(u, _vTan).normalize();
+          _vNorm.crossVectors(_vTan, _worldUp).normalize();
+
+          for (let i = 0; i < 11; i++) {
+            const rank = Math.ceil(i / 2);
+            const side = i === 0 ? 0 : (i % 2 === 1 ? 1 : -1);
+            _vDir.copy(_vPos)
+              .addScaledVector(_vTan, -rank * 1.5)
+              .addScaledVector(_vNorm, side * rank * 1.6);
+            fl.inst.mesh.setMatrixAt(i, composeBirdBasis(_vDir, _vTan, 1.55));
+          }
+          fl.inst.mesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      return { scene, camera, update };
+    }
+
+    // ------------------------------------------------------------------
+    // Build Scene 4 — The Creature Pass
+    // ------------------------------------------------------------------
+    function buildScene4(assets) {
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog('#2b292c', 6, 60);
+
+      const camera = new THREE.PerspectiveCamera(45, viewW / viewH, 0.1, 2000);
+
+      const skyDome = createGradientSkyDome(900, '#5f5b60', '#3a373b', '#1c1a1c', '#3a383c', [0.2, 0.35, 1], 4.0);
+      scene.add(skyDome);
+
+      // Cloud layer
+      const cloudGeo = new THREE.SphereGeometry(800, 32, 24);
+      const cloudMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          uSky: { value: assets.sky },
+          uTime: sharedTimeUniform,
+        },
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uSky;
+          uniform float uTime;
+          varying vec3 vDir;
+          void main() {
+            vec3 dir = normalize(vDir);
+            vec2 cuv = dir.xz / (abs(dir.y) + 0.35) * 0.35 + 0.5 + vec2(uTime * 0.002, 0.0);
+            vec3 col = texture2D(uSky, cuv).rgb * 0.62;
+            float alpha = smoothstep(-0.05, 0.25, dir.y) * 0.55 + smoothstep(0.05, -0.35, dir.y) * 0.25;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+      });
+      const cloudLayer = new THREE.Mesh(cloudGeo, cloudMat);
+      cloudLayer.renderOrder = -9;
+      scene.add(cloudLayer);
+
+      scene.add(new THREE.HemisphereLight('#f1f2f6', '#9d9ba3', 2.5));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+      dirLight.position.set(-0.4, 1, -0.6);
+      scene.add(dirLight);
+
+      // Bird groups from exported instance lists
+      function buildExportedGroup(asset, list, scaleMul, flapAmp, flapFreq, glide, turnY180) {
+        const inst = createBirdInstancedMesh(asset, list.length, {
+          flapAmp,
+          flapFreq,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        });
+        scene.add(inst.mesh);
+        const items = list.map((row) => {
+          const pos = new THREE.Vector3(row[0], row[1], row[2]);
+          const q = new THREE.Quaternion(row[3], row[4], row[5], row[6]).normalize();
+          if (turnY180) q.multiply(_rotY180);
+          const heading = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
+          return {
+            pos,
+            q,
+            heading,
+            scale: row[7] * scaleMul,
+            phase: rand() * Math.PI * 2,
+          };
+        });
+        return { inst, items, glide };
+      }
+
+      const owlGroup = buildExportedGroup(assets.owl, SEC4_OWLS, 14, 0.035, 2.2, 0.25, true);
+      const buntingGroup = buildExportedGroup(assets.bunting, SEC4_BUNTINGS, 1.7, 0.2, 24, 0.12, true);
+      const gooseGroup = buildExportedGroup(assets.gooseLow, SEC4_GEESE, 0.33, 0.13, 10, 0.2, false);
+
+      // Crystal sprites (four quadrant textures from 2x2 sheet)
+      const quadTextures = [];
+      for (let qy = 0; qy < 2; qy++) {
+        for (let qx = 0; qx < 2; qx++) {
+          const t = assets.crystal.clone();
+          t.repeat.set(0.5, 0.5);
+          t.offset.set(qx * 0.5, qy * 0.5);
+          t.needsUpdate = true;
+          quadTextures.push(t);
+        }
+      }
+
+      function makeCrystalSprite(quadIdx, scale) {
+        const mat = new THREE.SpriteMaterial({
+          map: quadTextures[quadIdx % 4],
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          depthWrite: false,
+          fog: true,
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(scale, scale, 1);
+        scene.add(sp);
+        return sp;
+      }
+
+      // Hero phyto1 crystal
+      const heroCrystal = makeCrystalSprite(0, 2.6);
+      heroCrystal.position.set(0, -6, 39.6839);
+
+      // 46 ambient crystal sprites
+      const crystalSprites = [];
+      for (let i = 0; i < 46; i++) {
+        const z = randRange(30, 80);
+        const ang = rand() * Math.PI * 2;
+        const rad = randRange(0.9, 4.5) * (z - 22) / 25;
+        const x = Math.cos(ang) * rad;
+        const y = -6 + Math.sin(ang) * rad * 0.7;
+        const sc = randRange(0.2, 0.75);
+        const sp = makeCrystalSprite(i % 4, sc);
+        sp.position.set(x, y, z);
+        sp.material.rotation = rand() * Math.PI * 2;
+        crystalSprites.push({
+          sprite: sp,
+          baseY: y,
+          spin: randRange(-0.15, 0.15),
+          bobPhase: rand() * Math.PI * 2,
+        });
+      }
+
+      // Lens crystal under magnifier (9 units in front of start camera (0, -6, 55.1432))
+      const lensCrystal = makeCrystalSprite(1, 1.9);
+      lensCrystal.position.set(0, -6, 55.1432 + 9);
+
+      function updateLensCrystal(ox, oy, aspect) {
+        const hh = (9 * 50) / Math.max(aspect, 1) / 80;
+        const hw = hh * aspect;
+        lensCrystal.position.set(
+          -(ox * 2 - 1) * hw,
+          -6 + (oy * 2 - 1) * hh,
+          55.1432 + 9
+        );
+      }
+
+      // Motes (3,000 points)
+      const motes = createSoftParticles(
+        3000,
+        { x: [-8, 8], y: [-12, 0], z: [-6, 62] },
+        { size: [0.01, 0.035], opacity: 0.32, soft: 0.6 }
+      );
+      scene.add(motes.points);
+
+      // Wind lines (130 LineSegments along +Z)
+      const windPos = new Float32Array(130 * 2 * 3);
+      for (let i = 0; i < 130; i++) {
+        const x = randRange(-10, 10);
+        const y = randRange(-12, 0);
+        const z = randRange(-6, 70);
+        const len = randRange(1.5, 5.0);
+        const idx = i * 6;
+        windPos[idx] = x;
+        windPos[idx + 1] = y;
+        windPos[idx + 2] = z;
+        windPos[idx + 3] = x;
+        windPos[idx + 4] = y;
+        windPos[idx + 5] = z + len;
+      }
+      const windGeo = new THREE.BufferGeometry();
+      windGeo.setAttribute('position', new THREE.BufferAttribute(windPos, 3));
+      const windMat = new THREE.LineBasicMaterial({
+        color: '#d3d5db',
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const windLines = new THREE.LineSegments(windGeo, windMat);
+      windLines.frustumCulled = false;
+      scene.add(windLines);
+
+      function updateBirdGroup(group, elapsed, reveal) {
+        group.inst.material.opacity = reveal;
+        group.inst.material.depthWrite = reveal > 0.98;
+        group.inst.mesh.visible = reveal > 0.001;
+        if (!group.inst.mesh.visible) return;
+        for (let i = 0; i < group.items.length; i++) {
+          const it = group.items[i];
+          const drift = Math.sin(elapsed * 0.35 + it.phase) * group.glide;
+          const bob = Math.sin(elapsed * 0.6 + it.phase * 2.0) * group.glide * 0.4;
+          _vPos.copy(it.pos).addScaledVector(it.heading, drift);
+          _vPos.y += bob;
+          _scaleVec.setScalar(it.scale);
+          _mat4.compose(_vPos, it.q, _scaleVec);
+          group.inst.mesh.setMatrixAt(i, _mat4);
+        }
+        group.inst.mesh.instanceMatrix.needsUpdate = true;
+      }
+
+      function update(elapsed, dt, camPath) {
+        skyDome.position.copy(camera.position);
+        cloudLayer.position.copy(camera.position);
+
+        heroCrystal.material.rotation = elapsed * 0.05;
+        lensCrystal.material.rotation = -elapsed * 0.08;
+        for (let i = 0; i < crystalSprites.length; i++) {
+          const c = crystalSprites[i];
+          c.sprite.material.rotation += c.spin * dt;
+          c.sprite.position.y = c.baseY + Math.sin(elapsed * 0.6 + c.bobPhase) * 0.08;
+        }
+
+        const revParticles = sineInOut((camPath - 0.37) / 0.08);
+        const revBuntings = sineInOut((camPath - 0.42) / 0.08);
+        const revGeese = sineInOut((camPath - 0.62) / 0.08);
+        const revOwls = sineInOut((camPath - 0.78) / 0.08);
+
+        motes.material.uniforms.uOpacity.value = 0.32 * revParticles;
+        windMat.opacity = 0.12 * revParticles;
+        windLines.visible = revParticles > 0.001;
+        windLines.position.z = -((elapsed * 0.8) % 8);
+
+        updateBirdGroup(buntingGroup, elapsed, revBuntings);
+        updateBirdGroup(gooseGroup, elapsed, revGeese);
+        updateBirdGroup(owlGroup, elapsed, revOwls);
+      }
+
+      return { scene, camera, update, updateLensCrystal };
+    }
+
+    // ------------------------------------------------------------------
+    // Full-screen post-processing, transitions & fluid simulation
+    // ------------------------------------------------------------------
+    const quadScene = new THREE.Scene();
+    const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+    const quadMesh = new THREE.Mesh(quadGeo, null);
+    quadScene.add(quadMesh);
+
+    const QUAD_VERT = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `;
+
+    function makeRT(w, h) {
+      return new THREE.WebGLRenderTarget(Math.max(1, Math.floor(w)), Math.max(1, Math.floor(h)), {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+      });
+    }
+
+    function makeFluidRT(w, h) {
+      return new THREE.WebGLRenderTarget(Math.max(1, Math.floor(w)), Math.max(1, Math.floor(h)), {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: false,
+        stencilBuffer: false,
+        wrapS: THREE.ClampToEdgeWrapping,
+        wrapT: THREE.ClampToEdgeWrapping,
+      });
+    }
+
+    let rtA = makeRT(viewW * viewDPR, viewH * viewDPR);
+    let rtB = makeRT(viewW * viewDPR, viewH * viewDPR);
+    let rtComp = makeRT(viewW * viewDPR, viewH * viewDPR);
+
+    // Cursor fluid simulation (256px on short side)
+    function createFluidSim() {
+      let simW = 256;
+      let simH = 256;
+      const calcDims = () => {
+        const aspect = viewW / Math.max(viewH, 1);
+        if (aspect >= 1) {
+          simH = 256;
+          simW = Math.round(256 * aspect);
+        } else {
+          simW = 256;
+          simH = Math.round(256 / aspect);
+        }
+      };
+      calcDims();
+
+      let velA = makeFluidRT(simW, simH);
+      let velB = makeFluidRT(simW, simH);
+      let divRT = makeFluidRT(simW, simH);
+      let presA = makeFluidRT(simW, simH);
+      let presB = makeFluidRT(simW, simH);
+
+      const texelSize = new THREE.Vector2(1 / simW, 1 / simH);
+
+      const clearMat = new THREE.ShaderMaterial({
+        vertexShader: QUAD_VERT,
+        fragmentShader: `void main() { gl_FragColor = vec4(0.0); }`,
+      });
+
+      const splatMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTarget: { value: null },
+          uPoint: { value: new THREE.Vector2(0.5, 0.5) },
+          uForce: { value: new THREE.Vector2(0, 0) },
+          uRadius: { value: 0.049 },
+          uAspect: { value: viewW / Math.max(viewH, 1) },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: `
+          uniform sampler2D uTarget;
+          uniform vec2 uPoint;
+          uniform vec2 uForce;
+          uniform float uRadius;
+          uniform float uAspect;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = vUv - uPoint;
+            p.x *= uAspect;
+            float g = exp(-dot(p, p) / max(uRadius * uRadius, 1e-6));
+            vec2 base = texture2D(uTarget, vUv).xy;
+            gl_FragColor = vec4(base + uForce * g, 0.0, 1.0);
+          }
+        `,
+      });
+
+      const divMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uVel: { value: null },
+          uTexel: { value: texelSize },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: `
+          uniform sampler2D uVel;
+          uniform vec2 uTexel;
+          varying vec2 vUv;
+          void main() {
+            float L = texture2D(uVel, vUv - vec2(uTexel.x, 0.0)).x;
+            float R = texture2D(uVel, vUv + vec2(uTexel.x, 0.0)).x;
+            float B = texture2D(uVel, vUv - vec2(0.0, uTexel.y)).y;
+            float T = texture2D(uVel, vUv + vec2(0.0, uTexel.y)).y;
+            float div = 0.5 * (R - L + T - B);
+            gl_FragColor = vec4(div, 0.0, 0.0, 1.0);
+          }
+        `,
+      });
+
+      const presMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uPres: { value: null },
+          uDiv: { value: null },
+          uTexel: { value: texelSize },
+          uDecay: { value: 0.991 },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: `
+          uniform sampler2D uPres;
+          uniform sampler2D uDiv;
+          uniform vec2 uTexel;
+          uniform float uDecay;
+          varying vec2 vUv;
+          void main() {
+            float L = texture2D(uPres, vUv - vec2(uTexel.x, 0.0)).x;
+            float R = texture2D(uPres, vUv + vec2(uTexel.x, 0.0)).x;
+            float B = texture2D(uPres, vUv - vec2(0.0, uTexel.y)).x;
+            float T = texture2D(uPres, vUv + vec2(0.0, uTexel.y)).x;
+            float div = texture2D(uDiv, vUv).x;
+            float p = (L + R + B + T - div) * 0.25 * uDecay;
+            gl_FragColor = vec4(p, 0.0, 0.0, 1.0);
+          }
+        `,
+      });
+
+      const gradMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uPres: { value: null },
+          uVel: { value: null },
+          uTexel: { value: texelSize },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: `
+          uniform sampler2D uPres;
+          uniform sampler2D uVel;
+          uniform vec2 uTexel;
+          varying vec2 vUv;
+          void main() {
+            float L = texture2D(uPres, vUv - vec2(uTexel.x, 0.0)).x;
+            float R = texture2D(uPres, vUv + vec2(uTexel.x, 0.0)).x;
+            float B = texture2D(uPres, vUv - vec2(0.0, uTexel.y)).x;
+            float T = texture2D(uPres, vUv + vec2(0.0, uTexel.y)).x;
+            vec2 v = texture2D(uVel, vUv).xy - 0.5 * vec2(R - L, T - B);
+            gl_FragColor = vec4(v, 0.0, 1.0);
+          }
+        `,
+      });
+
+      const advectMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uVel: { value: null },
+          uTexel: { value: texelSize },
+          uDt: { value: 0.016 },
+          uDissipation: { value: 0.969 },
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: `
+          uniform sampler2D uVel;
+          uniform vec2 uTexel;
+          uniform float uDt;
+          uniform float uDissipation;
+          varying vec2 vUv;
+          void main() {
+            vec2 coord = vUv - uDt * texture2D(uVel, vUv).xy * uTexel * 256.0;
+            vec2 v = texture2D(uVel, clamp(coord, 0.0, 1.0)).xy * uDissipation;
+            gl_FragColor = vec4(v, 0.0, 1.0);
+          }
+        `,
+      });
+
+      const renderPass = (mat, target) => {
+        quadMesh.material = mat;
+        renderer.setRenderTarget(target);
+        renderer.render(quadScene, quadCam);
+      };
+
+      const clearAll = () => {
+        renderPass(clearMat, velA);
+        renderPass(clearMat, velB);
+        renderPass(clearMat, divRT);
+        renderPass(clearMat, presA);
+        renderPass(clearMat, presB);
+        renderer.setRenderTarget(null);
+      };
+      clearAll();
+
+      const pendingSplats = [];
+
+      function splat(uvx, uvy, fx, fy) {
+        pendingSplats.push([uvx, uvy, fx, fy]);
+      }
+
+      function step(dt) {
+        for (let i = 0; i < pendingSplats.length; i++) {
+          const s = pendingSplats[i];
+          splatMat.uniforms.uTarget.value = velA.texture;
+          splatMat.uniforms.uPoint.value.set(s[0], s[1]);
+          splatMat.uniforms.uForce.value.set(s[2], s[3]);
+          splatMat.uniforms.uAspect.value = viewW / Math.max(viewH, 1);
+          renderPass(splatMat, velB);
+          const tmp = velA; velA = velB; velB = tmp;
+        }
+        pendingSplats.length = 0;
+
+        // Divergence
+        divMat.uniforms.uVel.value = velA.texture;
+        renderPass(divMat, divRT);
+
+        // Pressure Jacobi x 12
+        presMat.uniforms.uDiv.value = divRT.texture;
+        for (let i = 0; i < 12; i++) {
+          presMat.uniforms.uPres.value = presA.texture;
+          renderPass(presMat, presB);
+          const tmp = presA; presA = presB; presB = tmp;
+        }
+
+        // Gradient subtract
+        gradMat.uniforms.uPres.value = presA.texture;
+        gradMat.uniforms.uVel.value = velA.texture;
+        renderPass(gradMat, velB);
+        let tmp = velA; velA = velB; velB = tmp;
+
+        // Advect velocity
+        advectMat.uniforms.uVel.value = velA.texture;
+        advectMat.uniforms.uDt.value = clamp(dt, 0.004, 0.033);
+        renderPass(advectMat, velB);
+        tmp = velA; velA = velB; velB = tmp;
+      }
+
+      function resize() {
+        calcDims();
+        texelSize.set(1 / simW, 1 / simH);
+        velA.setSize(simW, simH);
+        velB.setSize(simW, simH);
+        divRT.setSize(simW, simH);
+        presA.setSize(simW, simH);
+        presB.setSize(simW, simH);
+        clearAll();
+      }
+
+      return {
+        splat,
+        step,
+        resize,
+        get texture() { return velA.texture; },
+      };
+    }
+
+    const fluid = createFluidSim();
+
+    // Transition 1 -> 2: Circle reveal
+    const trans12Mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uFrom: { value: null },
+        uTo: { value: null },
+        uProgress: { value: 0 },
+        uAspect: { value: viewW / Math.max(viewH, 1) },
+        uRevealSmoothness: { value: 0.4 },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: `
+        uniform sampler2D uFrom;
+        uniform sampler2D uTo;
+        uniform float uProgress;
+        uniform float uAspect;
+        uniform float uRevealSmoothness;
+        varying vec2 vUv;
+        void main() {
+          vec4 fromCol = texture2D(uFrom, vUv);
+          vec4 toCol = texture2D(uTo, vUv);
+          vec2 d = vUv - vec2(0.5);
+          d.x *= uAspect;
+          float dist = length(d);
+          float maxR = length(vec2(0.5, 0.5)) * max(uAspect, 1.0) + 0.4;
+          float radius = mix(-0.4, maxR, uProgress);
+          float lum = dot(fromCol.rgb, vec3(0.299, 0.587, 0.114));
+          float softness = max(0.001, uRevealSmoothness - (1.0 - lum) * 0.3);
+          float k = 1.0 - smoothstep(radius - softness, radius + softness, dist);
+          gl_FragColor = mix(fromCol, toCol, k);
+        }
+      `,
+    });
+
+    // Transition 2 -> 3: Tilted line wipe
+    const trans23Mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uFrom: { value: null },
+        uTo: { value: null },
+        uProgress: { value: 0 },
+        uAngle: { value: 0.23 },
+        uLineAnimationDuration: { value: 0.98 },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: `
+        uniform sampler2D uFrom;
+        uniform sampler2D uTo;
+        uniform float uProgress;
+        uniform float uAngle;
+        uniform float uLineAnimationDuration;
+        varying vec2 vUv;
+        void main() {
+          vec4 fromCol = texture2D(uFrom, vUv);
+          vec4 toCol = texture2D(uTo, vUv);
+          vec2 mirrorUV = vec2(-(1.0 - vUv.x), vUv.y);
+          float t = clamp(uProgress, 0.0, uLineAnimationDuration) / uLineAnimationDuration;
+          float angle = mix(uAngle, 0.0, t);
+          float ca = cos(angle), sa = sin(angle);
+          vec2 coords = mat2(ca, -sa, sa, ca) * mirrorUV;
+          float k = 1.0 - smoothstep(-0.001, 0.001, coords.y - uProgress);
+          gl_FragColor = mix(fromCol, toCol, k);
+        }
+      `,
+    });
+
+    // Transition 3 -> 4: Magnifier zoom with pinch & ripple
+    const trans34Mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uFrom: { value: null },
+        uTo: { value: null },
+        uProgress: { value: 0 },
+        uTime: sharedTimeUniform,
+        uAspect: { value: viewW / Math.max(viewH, 1) },
+        uOrigin: { value: new THREE.Vector2(0.25, 0.22) },
+        uRevealSmoothness: { value: 0.03 },
+        uDistortionToAmount: { value: 0.6 },
+        uDistortionExponent: { value: 2.0 },
+        uBeginUndistort: { value: 0.35 },
+        uNoiseScale: { value: 10.0 },
+        uNoiseStrength: { value: 0.217 },
+        uNoiseSpeed: { value: 1.793 },
+        uZoomMaxScale: { value: 2.0 },
+        uZoomMinScale: { value: 0.62 },
+        uZoomRadiusEndPoint: { value: 0.457 },
+        uRippleAmplitude: { value: 0.01 },
+        uRippleSpeed: { value: 6.0 },
+        uRippleFrequency: { value: 20.0 },
+        uRipplePadding: { value: 0.02 },
+        uRippleSmoothness: { value: 0.1 },
+        uStartUnripple: { value: 0.7 },
+        uRippleStart: { value: 0.2 },
+        uRippleShakeEnd: { value: 0.5 },
+        uRippleShakeAmount: { value: 10.0 },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: `
+        uniform sampler2D uFrom;
+        uniform sampler2D uTo;
+        uniform float uProgress;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform vec2 uOrigin;
+        uniform float uRevealSmoothness;
+        uniform float uDistortionToAmount;
+        uniform float uDistortionExponent;
+        uniform float uBeginUndistort;
+        uniform float uNoiseScale;
+        uniform float uNoiseStrength;
+        uniform float uNoiseSpeed;
+        uniform float uZoomMaxScale;
+        uniform float uZoomMinScale;
+        uniform float uZoomRadiusEndPoint;
+        uniform float uRippleAmplitude;
+        uniform float uRippleSpeed;
+        uniform float uRippleFrequency;
+        uniform float uRipplePadding;
+        uniform float uRippleSmoothness;
+        uniform float uStartUnripple;
+        uniform float uRippleStart;
+        uniform float uRippleShakeEnd;
+        uniform float uRippleShakeAmount;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 diff = vUv - uOrigin;
+          vec2 adiff = vec2(diff.x * uAspect, diff.y);
+          float dist = length(adiff);
+
+          float c0 = length(uOrigin - vec2(0.0, 0.0));
+          float c1 = length(uOrigin - vec2(1.0, 0.0));
+          float c2 = length(uOrigin - vec2(0.0, 1.0));
+          float c3 = length(uOrigin - vec2(1.0, 1.0));
+          float furthest = max(max(c0, c1), max(c2, c3));
+          float maxR = furthest * max(uAspect, 1.0);
+          float r = mix(0.0, maxR, uProgress);
+
+          float mask = smoothstep(r - uRevealSmoothness * 2.0, r - uRevealSmoothness, dist);
+
+          // From-scene zoomed toward origin 1 -> 1/2
+          float fromScale = mix(1.0, 1.0 / uZoomMaxScale, uProgress);
+          vec2 fromUv = uOrigin + diff * fromScale;
+          vec4 fromCol = texture2D(uFrom, clamp(fromUv, 0.0, 1.0));
+
+          // To-scene pinch + zoom + ripple
+          float undist = clamp((uProgress - uBeginUndistort) / (1.0 - uBeginUndistort), 0.0, 1.0);
+          float pinchAmt = mix(uDistortionToAmount, 0.0, undist);
+          float sNoise = sin(adiff.x * uNoiseScale + uTime * uNoiseSpeed)
+                       * cos(adiff.y * uNoiseScale - uTime * uNoiseSpeed * 0.7)
+                       * uNoiseStrength;
+          float normR = clamp(dist / max(r, 0.0001), 0.0, 1.0);
+          float pinchFactor = 1.0 + (pinchAmt + sNoise * pinchAmt) * pow(normR, uDistortionExponent);
+
+          float zoomEnd = max(r * uZoomRadiusEndPoint, 0.0001);
+          float zoomScale = mix(mix(uZoomMinScale, 1.0, uProgress), 1.0, clamp(dist / zoomEnd, 0.0, 1.0));
+
+          float ripIn = smoothstep(0.0, uRippleStart, uProgress);
+          float ripOut = 1.0 - smoothstep(uStartUnripple, 1.0, uProgress);
+          float shake = mix(uRippleShakeAmount, 0.0, clamp(uProgress / uRippleShakeEnd, 0.0, 1.0));
+          float ripEnv = smoothstep(r + uRipplePadding, r - uRippleSmoothness, dist) * ripIn * ripOut;
+          float rip = cos(dist * uRippleFrequency - uTime * uRippleSpeed + shake * 0.25) * uRippleAmplitude * ripEnv;
+
+          vec2 dir = dist > 0.0001 ? diff / dist : vec2(0.0);
+          vec2 toUv = uOrigin + diff * zoomScale * pinchFactor + dir * rip;
+          vec4 toCol = texture2D(uTo, clamp(toUv, 0.0, 1.0));
+
+          gl_FragColor = mix(fromCol, toCol, 1.0 - mask);
+        }
+      `,
+    });
+
+    // Final pass: fluid UV distortion + highlight, 5-tap CA, gamma 1/2.2, vignette, soft-light grain
+    const finalMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScene: { value: null },
+        uVel: { value: null },
+        uVignette: { value: 0.0 },
+        uTime: sharedTimeUniform,
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: `
+        uniform sampler2D uScene;
+        uniform sampler2D uVel;
+        uniform float uVignette;
+        uniform float uTime;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 vel = texture2D(uVel, vUv).xy;
+          float spd = length(vel);
+          float clSpd = min(spd, 1.0);
+          vec2 uvOff = spd > 0.0001 ? -normalize(vel) * clSpd * 0.02 : vec2(0.0);
+          vec2 baseUv = clamp(vUv + uvOff, 0.0, 1.0);
+
+          // 5-tap chromatic aberration
+          vec2 d = baseUv - 0.5;
+          float d2 = dot(d, d);
+          vec3 col = vec3(0.0);
+          vec3 wSum = vec3(0.0);
+          for (int k = 0; k < 5; k++) {
+            float t = float(k) / 4.0;
+            vec2 suv = clamp(0.5 + d * (1.0 + (-0.032 * 1.46) * d2 * t), 0.0, 1.0);
+            vec3 w = vec3(1.0 - t, 1.0 - abs(t - 0.5) * 2.0, t);
+            col += texture2D(uScene, suv).rgb * w;
+            wSum += w;
+          }
+          col /= wSum;
+          col += clSpd * 0.035;
+
+          // Gamma 1 / 2.2
+          col = pow(max(col, 0.0), vec3(1.0 / 2.2));
+
+          // Vignette (#0e0d0f)
+          float vigMask = mix(1.0, smoothstep(0.85, 0.2, length(vUv - 0.5) * 1.15), uVignette);
+          col = mix(vec3(14.0 / 255.0, 13.0 / 255.0, 15.0 / 255.0), col, vigMask);
+
+          // Soft-light grain at 0.152
+          float n = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 173.13, vec2(12.9898, 78.233))) * 43758.5453);
+          vec3 slLow = 2.0 * col * n + col * col * (1.0 - 2.0 * n);
+          vec3 slHigh = sqrt(max(col, 0.0)) * (2.0 * n - 1.0) + 2.0 * col * (1.0 - n);
+          vec3 grained = mix(slLow, slHigh, step(0.5, n));
+          col = mix(col, grained, 0.152);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+
+    // ------------------------------------------------------------------
+    // Lenis Smooth Scroll + Menu + Navigation
+    // ------------------------------------------------------------------
+    const lenis = new Lenis({
+      duration: 2,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
+      smoothWheel: true,
+    });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+    lenis.stop();
+
+    const sectionEls = Array.from(document.querySelectorAll('.scroll-section'));
+    const uiLayerEls = [
+      document.getElementById('ui-1'),
+      document.getElementById('ui-2'),
+      document.getElementById('ui-3'),
+      document.getElementById('ui-4'),
+    ];
+
+    let scrollUnlocked = false;
+    let menuOpen = false;
+    const menuPanel = document.getElementById('menu-panel');
+    const menuBtn = document.getElementById('menu-btn');
+    const menuClose = document.getElementById('menu-close');
+
+    function setMenuOpen(open) {
+      menuOpen = open;
+      menuPanel.classList.toggle('is-open', open);
+      menuPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      gsap.to(menuPanel, {
+        autoAlpha: open ? 1 : 0,
+        duration: 0.5,
+        ease: 'customInOut',
+        overwrite: true,
+      });
+    }
+
+    menuBtn.addEventListener('click', () => setMenuOpen(true));
+    menuClose.addEventListener('click', () => setMenuOpen(false));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen) setMenuOpen(false);
+    });
+
+    function navigateTo(targetKey) {
+      if (menuOpen) setMenuOpen(false);
+      if (!scrollUnlocked) return;
+      let y = 0;
+      if (targetKey === 'sky') {
+        y = 0;
+      } else if (targetKey === 'birds') {
+        y = sectionEls[1].offsetTop;
+      } else if (targetKey === 'journey') {
+        y = sectionEls[3].offsetTop + window.innerHeight;
+      }
+      lenis.scrollTo(y, { duration: 2.5 });
+    }
+
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateTo(el.getAttribute('data-nav'));
+      });
+    });
+
+    // ------------------------------------------------------------------
+    // Section camera states & timelines
+    // ------------------------------------------------------------------
+    function buildMarkerTimeline(state, markers, key, focalLengths) {
+      const tl = gsap.timeline({ paused: true });
+      const ease = markers.length > 2 ? 'camInOut' : 'none';
+      for (let i = 0; i < markers.length - 1; i++) {
+        const curT = markers[i][1];
+        const nextP = markers[i + 1][0];
+        const nextT = markers[i + 1][1];
+        const dur = Math.max(0.0001, nextT - curT);
+        const vars = { [key]: nextP, ease, duration: dur };
+        if (focalLengths) {
+          vars.cameraFocalLength = focalLengths[i + 1] ? focalLengths[i + 1][0] : focalLengths[0][0];
+        }
+        tl.to(state, vars);
+      }
+      return tl;
+    }
+
+    const secStates = CAM_DATA.map((cfg, idx) => {
+      const camCurve = new THREE.CatmullRomCurve3(
+        cfg.camPath.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+        false,
+        'centripetal'
+      );
+      const tgtCurve = new THREE.CatmullRomCurve3(
+        cfg.tgtPath.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+        false,
+        'centripetal'
+      );
+      const state = {
+        scrollPosition: 0,
+        camPath: 0,
+        prevCamPath: 0,
+        cameraPathProgress: cfg.camMarker[0][0],
+        cameraTargetPathProgress: cfg.tgtMarker[0][0],
+        cameraFocalLength: cfg.focalLength[0][0],
+        cameraXTranslate: 0,
+        cameraYTranslate: 0,
+        cameraZTranslate: idx === 0 ? 3 : 0,
+      };
+      const camTl = buildMarkerTimeline(state, cfg.camMarker, 'cameraPathProgress', cfg.focalLength);
+      const tgtTl = buildMarkerTimeline(state, cfg.tgtMarker, 'cameraTargetPathProgress', null);
+
+      const driverTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionEls[idx],
+          start: cfg.start,
+          end: cfg.end,
+          scrub: 1.5,
+        },
+      });
+      driverTl.to(state, { scrollPosition: 1, ease: 'none', duration: 1 }, 0);
+      if (idx > 0) {
+        driverTl.set(uiLayerEls[idx], { autoAlpha: 1 }, 0.001);
+      }
+      if (idx < 3) {
+        driverTl.set(uiLayerEls[idx], { autoAlpha: 0 }, 0.999);
+      }
+
+      return { cfg, state, camCurve, tgtCurve, camTl, tgtTl, driverTl };
+    });
+
+    // ------------------------------------------------------------------
+    // Transition ScrollTrigger timelines
+    // ------------------------------------------------------------------
+    const transStates = [
+      { from: 0, to: 1, progress: 0, mat: trans12Mat },
+      { from: 1, to: 2, progress: 0, mat: trans23Mat },
+      { from: 2, to: 3, progress: 0, mat: trans34Mat },
+    ];
+
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: sectionEls[0],
+        endTrigger: sectionEls[1],
+        start: 'bottom top+=75%',
+        end: 'top top-=75%',
+        scrub: 1.5,
+      },
+    }).to(transStates[0], { progress: 1, ease: 'none', duration: 1 });
+
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: sectionEls[1],
+        endTrigger: sectionEls[2],
+        start: 'bottom top+=75%',
+        end: 'top top-=75%',
+        scrub: 1.5,
+      },
+    }).to(transStates[1], { progress: 1, ease: 'none', duration: 1 });
+
+    // Magnifier transition 3 -> 4
+    const magAnchorEl = document.getElementById('mag-anchor');
+    const magEl = document.getElementById('mag');
+    const magCrossEl = document.getElementById('mag-cross');
+    const magR1El = document.getElementById('mag-r1');
+    const magR2El = document.getElementById('mag-r2');
+    const magLabelEl = document.getElementById('mag-label');
+
+    let magTl = null;
+    function getMagnifierOrigin() {
+      const rect = magAnchorEl.getBoundingClientRect();
+      return {
+        ox: rect.left / Math.max(viewW, 1),
+        oy: (viewH - rect.top) / Math.max(viewH, 1),
+      };
+    }
+
+    function buildMagnifierTimeline() {
+      if (magTl) {
+        if (magTl.scrollTrigger) magTl.scrollTrigger.kill();
+        magTl.kill();
+      }
+      const magInnerW = magEl.offsetWidth || 300;
+      const revealStop = viewW > viewH
+        ? (magInnerW / viewW / 2) * 0.78
+        : (magInnerW / viewH / 2) * 0.87;
+
+      gsap.set(magEl, { autoAlpha: 0, scale: 1, xPercent: -50, yPercent: -50 });
+      gsap.set(magCrossEl, { scale: 0, transformOrigin: '150px 150px' });
+      gsap.set(magR1El, { rotation: 33, scale: 0, transformOrigin: '150px 150px' });
+      gsap.set(magR2El, { rotation: -33, scale: 0, transformOrigin: '150px 150px' });
+      gsap.set(magLabelEl, { autoAlpha: 0 });
+      transStates[2].progress = 0;
+
+      magTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionEls[2],
+          endTrigger: sectionEls[3],
+          start: 'bottom top+=120%',
+          end: 'top top-=100%',
+          scrub: 1.5,
+        },
+      });
+      magTl
+        .to(transStates[2], { progress: revealStop, duration: 0.33, ease: 'sine.out' }, 0)
+        .to(magEl, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 0)
+        .to(magCrossEl, { scale: 1, duration: 0.3, ease: 'power2.out' }, 0)
+        .to(magR1El, { rotation: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, 0)
+        .to(magR2El, { rotation: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, 0.05)
+        .to(magLabelEl, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 0.2)
+        .to(magLabelEl, { autoAlpha: 0, duration: 0.05, ease: 'none' }, 0.5)
+        .to(magEl, { autoAlpha: 0, duration: 0.1, ease: 'none' }, 0.5)
+        .to(magEl, { scale: 2, duration: 0.15, ease: 'sine.in' }, 0.5)
+        .to(transStates[2], { progress: 1, duration: 0.5, ease: 'sine.in' }, 0.5);
+    }
+    buildMagnifierTimeline();
+
+    // ------------------------------------------------------------------
+    // Text block timelines & scroll choreography
+    // ------------------------------------------------------------------
+    const scrollPromptEl = document.getElementById('scroll-prompt');
+    let scrollPromptRevealTween = null;
+    let landingScrolledOut = false;
+    let sec1ScrollActive = false;
+
+    function addFadeUp(tl, els, at) {
+      if (!els || !els.length) return;
+      tl.fromTo(
+        els,
+        { y: 30, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 1, ease: 'customInOut', stagger: 0.1 },
+        at
+      );
+    }
+
+    function createLandingOrIntroBlock(blockEl, isLanding) {
+      const inner = blockEl.querySelector('.ui-inner');
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(inner, { scale: 0.8 }, { scale: 1.1, duration: 1, ease: 'none' }, 0);
+      tl.fromTo(inner, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.333, ease: 'none' }, 0);
+      tl.to(inner, { autoAlpha: 0, duration: 0.333, ease: 'none' }, 0.666);
+      if (isLanding) {
+        tl.to(scrollPromptEl, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 0.666);
+      }
+      tl.progress(0);
+      return tl;
+    }
+
+    function createStandardBlock(blockEl) {
+      const titleLines = blockEl.querySelectorAll('[data-part="title"] .l > span');
+      const textLines = blockEl.querySelectorAll('[data-part="text"] .l > span');
+      const all = [...titleLines, ...textLines];
+      const tl = gsap.timeline({ paused: true });
+      addFadeUp(tl, titleLines, 0);
+      addFadeUp(tl, textLines, 0.2);
+      const halfDur = Math.max(tl.duration(), 0.01);
+      tl.addLabel('half', halfDur);
+      tl.to(all, { autoAlpha: 0, duration: halfDur, ease: 'none' }, halfDur);
+      tl.progress(0);
+      return tl;
+    }
+
+    function createProjectBlock(blockEl) {
+      const titleLines = blockEl.querySelectorAll('[data-part="title"] .l > span');
+      const subLines = blockEl.querySelectorAll('[data-part="subtitle"] .l > span');
+      const textLines = blockEl.querySelectorAll('[data-part="text"] .l > span');
+      const btnWrap = blockEl.querySelector('[data-part="btn"]');
+      const allFade = [...titleLines, ...subLines, ...textLines, btnWrap];
+      const tl = gsap.timeline({ paused: true });
+      addFadeUp(tl, titleLines, 0);
+      addFadeUp(tl, subLines, 0.6);
+      addFadeUp(tl, textLines, 0.7);
+      tl.fromTo(btnWrap, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'customInOut' }, 0.8);
+      const halfDur = Math.max(tl.duration(), 0.01);
+      tl.addLabel('half', halfDur);
+      tl.to(allFade, { autoAlpha: 0, duration: halfDur, ease: 'none' }, halfDur);
+      tl.progress(0);
+      return { tl, btnWrap };
+    }
+
+    function createCaptureBlock(blockEl) {
+      const inner = blockEl.querySelector('.ui-inner');
+      const titleLines = blockEl.querySelectorAll('[data-part="title"] .l > span');
+      const tl = gsap.timeline({ paused: true });
+      addFadeUp(tl, titleLines, 0);
+      const halfDur = Math.max(tl.duration(), 0.01);
+      tl.addLabel('half', halfDur);
+      tl.to(inner, { yPercent: -100, autoAlpha: 0, duration: halfDur, ease: 'sine.in' }, halfDur);
+      tl.progress(0);
+      return tl;
+    }
+
+    function createCloseBlock(blockEl) {
+      const inner = blockEl.querySelector('.ui-inner');
+      const titleLines = blockEl.querySelectorAll('[data-part="title"] .l > span');
+      const btnWrap = blockEl.querySelector('[data-part="btn"]');
+      const tl = gsap.timeline({ paused: true });
+      addFadeUp(tl, titleLines, 0);
+      tl.fromTo(btnWrap, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'customInOut' }, 0.4);
+      const halfDur = Math.max(tl.duration(), 0.01);
+      tl.addLabel('half', halfDur);
+      tl.to(inner, { autoAlpha: 0, duration: halfDur, ease: 'none' }, halfDur);
+      tl.progress(0);
+      return { tl, btnWrap };
+    }
+
+    const landingTl = createLandingOrIntroBlock(document.getElementById('blk-landing'), true);
+    const introTl = createLandingOrIntroBlock(document.getElementById('blk-intro'), false);
+    const projectBlk = createProjectBlock(document.getElementById('blk-project'));
+    const flywaysTl = createStandardBlock(document.getElementById('blk-flyways'));
+    const captureTl = createCaptureBlock(document.getElementById('blk-capture'));
+    const crystalsTl = createStandardBlock(document.getElementById('blk-crystals'));
+    const formationTl = createStandardBlock(document.getElementById('blk-formation'));
+    const closeBlk = createCloseBlock(document.getElementById('blk-close'));
+
+    const textBlocks = [
+      { sec: 0, s: 0, inT: 0.15, outT: 0.2, visible: 0.02, tl: landingTl, isLanding: true },
+      { sec: 0, s: 0.3686, inT: 0.14, outT: 0.14, visible: 0.05, tl: introTl },
+      { sec: 1, s: 0.0818, inT: 0.05, outT: 0.03, visible: 0.03, tl: projectBlk.tl, btnWrap: projectBlk.btnWrap },
+      { sec: 1, s: 0.7162, inT: 0.1, outT: 0.02, visible: 0.03, tl: flywaysTl },
+      { sec: 2, s: 0.2892, inT: 0.2, outT: 0.6, visible: 0, tl: captureTl },
+      { sec: 2, s: 0.8273, inT: 0.1, outT: 0.03, visible: 0.05, tl: crystalsTl },
+      { sec: 3, s: 0.6809, inT: 0.05, outT: 0.05, visible: 0.03, tl: formationTl },
+      { sec: 3, s: 0.9287, inT: 0.05, outT: 0.01, visible: 1.0, tl: closeBlk.tl, btnWrap: closeBlk.btnWrap },
+    ];
+
+    function updateTextBlocks() {
+      for (let i = 0; i < textBlocks.length; i++) {
+        const b = textBlocks[i];
+        if (b.sec === 0 && !sec1ScrollActive) continue;
+        const cam = secStates[b.sec].state.camPath;
+        const fIn = clamp(mapRange(cam, b.s - b.inT, b.s, 0, 0.5), 0, 0.5);
+        const fOut = clamp(mapRange(cam, b.s + b.visible, b.s + b.outT + b.visible, 0, 0.5), 0, 0.5);
+        const f = fIn + fOut;
+        if (b.isLanding && f > 0.65) {
+          landingScrolledOut = true;
+          if (scrollPromptRevealTween) {
+            scrollPromptRevealTween.kill();
+            scrollPromptRevealTween = null;
+          }
+        }
+        b.tl.progress(f);
+        if (b.btnWrap) {
+          const active = f > 0.25 && f < 0.75;
+          b.btnWrap.classList.toggle('is-interactive', active);
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Pointer parallax, fluid splats & moon horizontal drag
+    // ------------------------------------------------------------------
+    const pointer = new THREE.Vector2(0, 0);
+    const smooth0 = new THREE.Vector2(0, 0);
+    const smooth1 = new THREE.Vector2(0, 0);
+    let lastClientX = null;
+    let lastClientY = null;
+    let isDragging = false;
+    let scenesRef = null;
+
+    window.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointercancel', () => { isDragging = false; });
+
+    window.addEventListener('pointermove', (e) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      pointer.set((x / Math.max(viewW, 1)) * 2 - 1, -(y / Math.max(viewH, 1)) * 2 + 1);
+
+      if (lastClientX !== null) {
+        const dx = x - lastClientX;
+        const dy = y - lastClientY;
+        const uvx = x / Math.max(viewW, 1);
+        const uvy = 1 - y / Math.max(viewH, 1);
+        fluid.splat(uvx, uvy, (dx / Math.max(viewW, 1)) * 500, (-dy / Math.max(viewH, 1)) * 500);
+        if (isDragging && scenesRef) {
+          scenesRef[1].addDrag(dx);
+        }
+      }
+      lastClientX = x;
+      lastClientY = y;
+    }, { passive: true });
+
+    // ------------------------------------------------------------------
+    // Camera placement each frame
+    // ------------------------------------------------------------------
+    function applyCameraFrame(idx, camera, elapsed) {
+      const sec = secStates[idx];
+      const { cfg, state, camCurve, tgtCurve, camTl, tgtTl } = sec;
+
+      state.prevCamPath = state.camPath;
+      state.camPath = state.scrollPosition * cfg.pathRangeEnd;
+
+      if (idx === 1) {
+        state.cameraZTranslate = 2.5 * (1 - clamp(state.scrollPosition / 0.3, 0, 1));
+      }
+
+      camTl.progress(clamp(state.camPath, 0, 1));
+      tgtTl.progress(clamp(state.camPath, 0, 1));
+
+      const aspect = viewW / Math.max(viewH, 1);
+      const f = Math.max(state.cameraFocalLength, 1);
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(50 / Math.max(aspect, 1) / f));
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+
+      camCurve.getPointAt(clamp(state.cameraPathProgress, 0, 1), camera.position);
+      tgtCurve.getPointAt(clamp(state.cameraTargetPathProgress, 0, 1), _vPos);
+      camera.lookAt(_vPos);
+
+      camera.translateX(state.cameraXTranslate);
+      camera.translateY(state.cameraYTranslate);
+      camera.translateZ(state.cameraZTranslate);
+
+      if (!isTouch) {
+        if (cfg.brownian) {
+          const t = elapsed * 0.8;
+          _brownPos.set(
+            (Math.sin(t * 0.29) + Math.sin(t * 0.1 * 1.7 + 1.1) * 0.5) * 0.082,
+            (Math.sin(t * 0.29 * 1.3 + 2.3) + Math.sin(t * 0.1 * 1.1 + 0.7) * 0.5) * 0.082,
+            (Math.sin(t * 0.29 * 0.8 + 4.1) + Math.sin(t * 0.1 * 1.4 + 3.1) * 0.5) * 0.082
+          );
+          _brownEuler.set(
+            (Math.sin(t * 0.29 * 1.1 + 0.5) + Math.sin(t * 0.1 * 1.3 + 2.1) * 0.5) * 0.046,
+            (Math.sin(t * 0.29 * 0.9 + 1.9) + Math.sin(t * 0.1 * 1.5 + 4.2) * 0.5) * 0.046,
+            (Math.sin(t * 0.29 * 1.2 + 3.4) + Math.sin(t * 0.1 * 0.9 + 1.5) * 0.5) * 0.046
+          );
+          _brownQuat.setFromEuler(_brownEuler);
+          _brownMat.compose(_brownPos, _brownQuat, _oneVec);
+          camera.updateMatrix();
+          camera.matrix.multiply(_brownMat);
+          camera.matrix.decompose(camera.position, camera.quaternion, camera.scale);
+        }
+
+        camera.translateZ(-cfg.cameraZOffset);
+        _e1.set(smooth0.y * 0.024, -smooth0.x * 0.024, 0, 'XYZ');
+        _q1.setFromEuler(_e1);
+        camera.quaternion.multiply(_q1);
+        _e2.set(0, 0, (smooth0.x - smooth1.x) * -0.05, 'XYZ');
+        _q2.setFromEuler(_e2);
+        camera.quaternion.multiply(_q2);
+        camera.translateZ(cfg.cameraZOffset);
+      }
+
+      camera.updateMatrixWorld();
+      return state.camPath - state.prevCamPath;
+    }
+
+    // ------------------------------------------------------------------
+    // Intro choreography
+    // ------------------------------------------------------------------
+    function playIntro() {
+      const introState = { landingProg: 0 };
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+      // Section 1 camera pushes up into vortex (3 -> 0 over 3s)
+      tl.to(secStates[0].state, { cameraZTranslate: 0, duration: 3 }, 0);
+
+      // Landing block 0 -> 0.5 over 2.5s starting at 0.5s
+      tl.to(
+        introState,
+        {
+          landingProg: 0.5,
+          duration: 2.5,
+          onUpdate: () => {
+            if (!sec1ScrollActive) landingTl.progress(introState.landingProg);
+          },
+        },
+        0.5
+      );
+
+      // At 2s unlock scroll and let Section 1 text follow scroll
+      tl.call(() => {
+        scrollUnlocked = true;
+        sec1ScrollActive = true;
+        document.documentElement.classList.remove('is-locked');
+        lenis.start();
+        ScrollTrigger.refresh();
+      }, null, 2.0);
+
+      // At 3s reveal scroll prompt (unless landing already scrolled out)
+      tl.call(() => {
+        if (landingScrolledOut) return;
+        scrollPromptRevealTween = gsap.fromTo(
+          scrollPromptEl,
+          { y: '4rem', autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 1.5, ease: 'expo.out' }
+        );
+      }, null, 3.0);
+    }
+
+    // ------------------------------------------------------------------
+    // Resize handling
+    // ------------------------------------------------------------------
+    function syncMagnifierLayout() {
+      const { ox, oy } = getMagnifierOrigin();
+      trans34Mat.uniforms.uOrigin.value.set(ox, oy);
+      if (scenesRef && scenesRef[3]) {
+        scenesRef[3].updateLensCrystal(ox, oy, viewW / Math.max(viewH, 1));
+      }
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      viewDPR = getDPR();
+      renderer.setPixelRatio(viewDPR);
+      renderer.setSize(viewW, viewH, false);
+      sharedViewportH.value = viewH * viewDPR;
+
+      const rw = Math.max(1, Math.floor(viewW * viewDPR));
+      const rh = Math.max(1, Math.floor(viewH * viewDPR));
+      rtA.setSize(rw, rh);
+      rtB.setSize(rw, rh);
+      rtComp.setSize(rw, rh);
+
+      const aspect = viewW / Math.max(viewH, 1);
+      trans12Mat.uniforms.uAspect.value = aspect;
+      trans34Mat.uniforms.uAspect.value = aspect;
+      fluid.resize();
+
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        buildMagnifierTimeline();
+        syncMagnifierLayout();
+        ScrollTrigger.refresh();
+      }, 120);
+    });
+
+    // ------------------------------------------------------------------
+    // Bootstrap: load all assets, build scenes, fade loader, start loop
+    // ------------------------------------------------------------------
+    const [skyTex, moonTex, dawnTex, crystalTex, gooseVortex, gooseLow, bunting, owl] = await Promise.all([
+      loadTex(ASSET_URLS.sky, { wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping }),
+      loadTex(ASSET_URLS.moon),
+      loadTex(ASSET_URLS.dawn, { wrapS: THREE.MirroredRepeatWrapping }),
+      loadTex(ASSET_URLS.crystal),
+      loadBird(ASSET_URLS.gooseVortex, false),
+      loadBird(ASSET_URLS.gooseLow, false),
+      loadBird(ASSET_URLS.bunting, false),
+      loadBird(ASSET_URLS.owl, true),
+    ]);
+
+    const assets = {
+      sky: skyTex,
+      moon: moonTex,
+      dawn: dawnTex,
+      crystal: crystalTex,
+      gooseVortex,
+      gooseLow,
+      bunting,
+      owl,
+    };
+
+    const scenes = [
+      buildScene1(assets),
+      buildScene2(assets),
+      buildScene3(assets),
+      buildScene4(assets),
+    ];
+    scenesRef = scenes;
+    syncMagnifierLayout();
+    ScrollTrigger.refresh();
+
+    // Loader completion timeline
+    const loaderEl = document.getElementById('loader');
+    const loaderRingEl = document.getElementById('loader-ring');
+    const readyTl = gsap.timeline({
+      delay: 0.9,
+      defaults: { duration: 0.3, ease: 'power3.inOut' },
+    });
+    readyTl
+      .to(loaderRingEl, { autoAlpha: 0, duration: 0.8 }, 0.8)
+      .to(loaderRingEl, { scale: 0.98, duration: 0.9 }, 0.8)
+      .to(loaderEl, { autoAlpha: 0, duration: 0.75 }, 1.0)
+      .call(playIntro, null, 1.0)
+      .set(loaderEl, { pointerEvents: 'none', display: 'none' }, 1.5);
+
+    // Main render loop (with software WebGL pacing guard)
+    let startTime = performance.now();
+    let prevTime = startTime;
+
+    function afterDraw(cb) {
+      const gl = renderer.getContext();
+      const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+      if (gl && gl.flush) gl.flush();
+      const poll = () => {
+        if (!sync) {
+          setTimeout(cb, 80);
+          return;
+        }
+        const status = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (status === gl.UNSIGNALED) {
+          setTimeout(poll, 5);
+        } else {
+          gl.deleteSync(sync);
+          setTimeout(cb, 80);
+        }
+      };
+      setTimeout(poll, 5);
+    }
+
+    function updateSceneByIndex(idx, elapsed, dt, dtMs) {
+      const deltaCamPath = applyCameraFrame(idx, scenes[idx].camera, elapsed);
+      if (idx === 0) scenes[0].update(elapsed);
+      else if (idx === 1) scenes[1].update(elapsed, dtMs, deltaCamPath);
+      else if (idx === 2) scenes[2].update(elapsed, secStates[2].state.camPath);
+      else if (idx === 3) scenes[3].update(elapsed, dt, secStates[3].state.camPath);
+    }
+
+    function tick() {
+      const now = performance.now();
+      const dt = Math.min((now - prevTime) / 1000, 0.1);
+      const dtMs = clamp(dt * 1000, 1, 64);
+      const elapsed = (now - startTime) / 1000;
+      prevTime = now;
+
+      sharedTimeUniform.value = elapsed;
+
+      // Pointer smoothing
+      smooth0.lerp(pointer, Math.min(1, 0.032 * (dtMs / 16)));
+      smooth1.lerp(pointer, Math.min(1, 0.025 * (dtMs / 16)));
+
+      // Step cursor fluid simulation
+      fluid.step(dt);
+
+      // Update active text block choreography
+      updateTextBlocks();
+
+      // Determine active transition or single active scene
+      let activeTrans = null;
+      for (let i = 0; i < transStates.length; i++) {
+        if (transStates[i].progress > 0 && transStates[i].progress < 1) {
+          activeTrans = transStates[i];
+          break;
+        }
+      }
+
+      let sceneTex;
+      let vignette = 0;
+
+      if (activeTrans) {
+        const { from, to, progress, mat } = activeTrans;
+        if (activeTrans === transStates[2]) {
+          syncMagnifierLayout();
+        }
+        updateSceneByIndex(from, elapsed, dt, dtMs);
+        updateSceneByIndex(to, elapsed, dt, dtMs);
+
+        renderer.setRenderTarget(rtA);
+        renderer.render(scenes[from].scene, scenes[from].camera);
+
+        renderer.setRenderTarget(rtB);
+        renderer.render(scenes[to].scene, scenes[to].camera);
+
+        mat.uniforms.uFrom.value = rtA.texture;
+        mat.uniforms.uTo.value = rtB.texture;
+        mat.uniforms.uProgress.value = progress;
+
+        quadMesh.material = mat;
+        renderer.setRenderTarget(rtComp);
+        renderer.render(quadScene, quadCam);
+
+        sceneTex = rtComp.texture;
+        vignette = THREE.MathUtils.lerp(CAM_DATA[from].vignette, CAM_DATA[to].vignette, progress);
+      } else {
+        let curIdx = 0;
+        if (transStates[2].progress >= 1) curIdx = 3;
+        else if (transStates[1].progress >= 1) curIdx = 2;
+        else if (transStates[0].progress >= 1) curIdx = 1;
+
+        updateSceneByIndex(curIdx, elapsed, dt, dtMs);
+
+        renderer.setRenderTarget(rtA);
+        renderer.render(scenes[curIdx].scene, scenes[curIdx].camera);
+
+        sceneTex = rtA.texture;
+        vignette = CAM_DATA[curIdx].vignette;
+      }
+
+      // Final pass to screen
+      finalMat.uniforms.uScene.value = sceneTex;
+      finalMat.uniforms.uVel.value = fluid.texture;
+      finalMat.uniforms.uVignette.value = vignette;
+      quadMesh.material = finalMat;
+      renderer.setRenderTarget(null);
+      renderer.render(quadScene, quadCam);
+
+      if (isSoftwareGl) afterDraw(tick);
+      else requestAnimationFrame(tick);
+    }
+
+    tick();
+  </script>
+</body>
+</html>
